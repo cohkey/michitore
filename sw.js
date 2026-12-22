@@ -1,0 +1,22 @@
+const version='michi-shell-2dfb448822a8'
+const files=['index.html','manifest.webmanifest','icon.png','signs.js','bank.js','exam.js','phone.js',
+ ...Array.from({length:20},(_,n)=>'signs/'+n+'.png')]
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(version)
+ await cache.addAll(files.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))
+})()))
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const key of await caches.keys()){
+  if(key.startsWith('michi-shell-')&&key!==version)await caches.delete(key)
+ }
+ await self.clients.claim()
+})()))
+self.addEventListener('fetch',e=>{
+ const url=new URL(e.request.url)
+ if(e.request.method!=='GET'||!url.href.startsWith(self.registration.scope))return
+ const path=url.href.slice(self.registration.scope.length).split('?')[0]||'index.html'
+ if(files.includes(path))e.respondWith(caches.open(version).then(async c=>(await c.match(path))||fetch(e.request)))
+})
+self.addEventListener('message',event=>{
+ if(event.data==='apply-update')event.waitUntil(self.skipWaiting())
+})

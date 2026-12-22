@@ -1,0 +1,373 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="2dfb448822a8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="みちトレ"><title>みちトレ｜標識クイズ</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--fg:#15243b;--muted:#576981;--line:#dfe6ee;--mint:#00695d;--soft:#def6ed;--warn:#fff1d8;--gold:#895108;--red:#ae3049;--pink:#ffe7ec;--primary:#15584f;--on:#fff;color-scheme:light}
+:root.dark{--bg:#0c131e;--card:#162131;--fg:#edf4fc;--muted:#abbaCF;--line:#29384b;--mint:#7ce6c7;--soft:#153e39;--warn:#362b20;--gold:#ffd38b;--red:#ff9daf;--pink:#422633;--primary:#85e6ca;--on:#10342f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,sans-serif}
+main{max-width:540px;margin:auto;padding:18px clamp(16px,4vw,26px) 36px}
+header,section,.row,.brand,.switch,.tiles button{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header{margin-bottom:20px;gap:6px}
+button,select{font:700 15px system-ui;cursor:pointer;color:var(--on);background:var(--primary);border:0;border-radius:16px;min-height:46px;padding:16px;width:100%;margin-bottom:12px;transition:transform .15s,filter .15s}
+button:enabled:hover{filter:brightness(.95)}
+button:enabled:active{transform:scale(.98)}
+button:disabled{cursor:default}
+.brand,.star{color:var(--fg);background:none;width:auto;padding:0;margin:0;font-size:21px;gap:8px;white-space:nowrap}
+.brand svg{width:32px;height:32px}
+.star{color:var(--gold);width:44px;font-size:26px}
+.switch{white-space:nowrap;position:relative;background:var(--card);border:1px solid var(--line);border-radius:32px;padding:0 12px;gap:6px;font-size:12px;min-height:42px;font-weight:650}
+select{position:absolute;inset:0;opacity:0;margin:0;min-height:0;height:100%}
+.switch:focus-within,button:focus-visible{outline:3px solid #4b9fed}
+small,a,#badge{color:var(--muted);font-size:13px}
+#badge{white-space:nowrap;margin-left:auto;margin-right:0;padding:4px 6px;font-size:11px}
+h2{font-size:19px;margin:16px 0 12px;line-height:1.55}
+article,.row,.tiles button,#unsure,#expand,form{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+article{border-radius:24px;margin-bottom:14px;padding:18px}
+.hero{background:#153350;color:white;position:relative;overflow:hidden;border:none;padding:23px}
+.hero>svg{position:absolute;right:0;bottom:0;height:100%;width:100%;margin:0}
+.hero>div{position:relative}
+.hero small{color:#c3e3ec}
+.hero h2{font-size:34px;line-height:1.25;margin:4px 0}
+.hero button{width:auto;margin:22px 0 0;background:#99f5d4;color:#103831;padding:14px 20px;border-radius:30px}
+.tiles button{justify-content:center;padding:16px 4px;gap:6px}
+.tiles button:disabled{color:var(--muted)}
+.tiles svg,.row svg,.switch svg{width:21px;height:21px;color:var(--mint)}
+.tiles button+button svg{color:var(--gold)}
+.row{justify-content:flex-start;text-align:left;gap:14px}
+.row span{flex:1}
+.row small{display:block;font-weight:500}
+.row svg{background:var(--soft);padding:10px;width:44px;height:44px;border-radius:14px}
+.row.test svg{background:var(--warn);color:var(--gold)}
+.row:after{content:'›';font-size:23px;color:var(--muted)}
+footer{text-align:center}main>footer{margin-top:10px}a{font-size:11px}
+strong,.ok,#example,#why,button[aria-label=まる]{background:var(--soft);color:var(--mint)}
+strong{font-size:13px;border-radius:20px;padding:5px 11px}
+article>svg{display:block;width:100%;margin-top:10px;border-radius:16px}
+.dark article:not(.hero)>svg{background:#b8d3df!important}
+button[aria-label=ばつ]{color:var(--red);background:var(--pink)}
+button[aria-label=まる],button[aria-label=ばつ]{font-size:34px}
+progress{width:100%;appearance:none;height:7px;margin:12px 0 18px;border:0;accent-color:var(--mint)}
+progress::-webkit-progress-bar{background:var(--line);border-radius:8px}
+progress::-webkit-progress-value{background:var(--mint);border-radius:8px}
+aside{background:var(--warn);color:var(--gold);padding:16px;border-radius:18px;margin-bottom:12px}
+p{margin:6px 0}
+.tip{border-top:1px solid currentColor;padding-top:10px;margin-top:12px;font-size:15px}
+.tip b{display:block;font-size:13px}
+#guide{overflow-wrap:anywhere;scroll-margin:12px}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+#example,#why,form button{width:auto;padding:10px 15px;font-size:14px;border-radius:30px;margin:8px 0}
+form{padding:12px;border-radius:16px}
+form:focus-within{border-color:var(--mint)}
+form footer{display:flex;align-items:center;justify-content:space-between}
+form button:disabled{background:var(--line);color:var(--muted)}
+textarea{font:inherit;background:transparent;color:inherit;width:100%;resize:vertical;outline:none;border:none}
+#guide aside{background:var(--bg);color:var(--fg);white-space:pre-wrap}
+#closeGuide{color:var(--muted);background:none;margin:0}
+@media(max-width:370px){#badge{display:none}.hero{padding:16px}.brand{font-size:18px}}
+.hero>svg{width:100%;height:100%}
+#app select,#app input[type=search]{position:static;opacity:1;height:48px;min-height:48px;padding:0 10px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:14px;font:inherit;width:100%;margin-bottom:12px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:15px}
+#grid button{background:var(--card);color:var(--fg);border:1px solid var(--line);margin:0;padding:12px 6px;font-size:14px}
+#grid small{display:block;margin-top:6px}
+.sign-img{display:block;object-fit:contain;width:100%;height:150px;background:white;border-radius:14px;padding:12px;margin:10px auto}
+#grid img{width:88px;height:88px;margin:0 auto 10px;padding:6px}
+article aside{margin-top:12px}
+.tiles button[aria-pressed=true]{background:var(--soft);color:var(--mint)}
+
+body{-webkit-text-size-adjust:100%}
+main{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(28px + env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+button,select{touch-action:manipulation}
+.switch,.star{min-height:44px}
+.day{border-top:1px solid var(--line);padding:12px 0}
+#app .filters select{min-width:0}
+@media(max-width:390px){.hero{padding:16px}.hero button{padding:12px 14px}.hero>svg{width:100%;opacity:.85}.hero>div{text-shadow:0 1px 4px #153350}header{margin-bottom:12px}article{padding:14px}}
+@media(min-width:850px){main{max-width:620px}#grid{grid-template-columns:repeat(3,1fr)}}
+summary{cursor:pointer;color:var(--mint);padding:12px 0;font-size:14px}
+#draft{background:var(--bg);padding:10px;border-radius:12px;user-select:text;-webkit-user-select:text}
+#copyStatus{font-size:14px;color:var(--muted)}
+#reader{width:min(94vw,510px);max-height:90vh;max-height:90dvh;background:var(--bg);color:var(--fg);padding:14px;border:0;border-radius:22px;overscroll-behavior:contain}
+#reader::backdrop{background:#061427aa}
+body:has(#reader[open]){overflow:hidden}
+#reader .brand{font-size:16px;margin-bottom:8px}
+#checkUpdate{background:transparent;color:var(--mint);margin:0;padding:10px;font-size:14px}
+
+.choices,.numberGrid{display:grid;gap:6px;grid-template-columns:1fr 1fr 1.6fr}
+.choices button,.numberGrid button{padding:8px 2px;background:var(--bg);color:var(--fg);border:1px solid var(--line);font-size:14px}
+.choices button[aria-pressed=true]{color:var(--mint);background:var(--soft);border:2px solid var(--mint)}
+.numberGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.numberGrid button{margin:0;background:var(--card)}
+#examList{margin-bottom:16px}
+details svg{width:100%}
+article details{border-top:1px solid var(--line)}
+</style><main><header><button class="brand" onclick="home()"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#148472"/><path d="M7 25L13 7M25 25L19 7M16 10V24" stroke="white" stroke-width="2.5" stroke-dasharray="20 0 4 2 4 2"/></svg>みちトレ</button><strong id="badge"></strong><label class="switch"><span style="display:flex"></span><b></b>⌄<select aria-label="配色"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label></header><div id="app"></div><footer><small><a href="https://www.npa.go.jp/bureau/traffic/20261106kyousoku.pdf" target="_blank" rel="noopener">教材の参考資料　警察庁「交通の方法に関する教則」</a><br><a href="https://www.mlit.go.jp/road/sign/sign/douro/ichiran.pdf" target="_blank" rel="noopener">標識画像　国土交通省「道路標識一覧」を切り抜いて使用</a></small></footer></main>
+<script src="bank.js"></script><script src="signs.js"></script><script>
+const icons={
+ review:'M3 4v6h6 M3 10a9 9 0 1 1 2 8',
+ star:'M12 2l3 6.5 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',
+ sign:'M12 2 2 12l10 10 10-10Z M12 8v5m0 3v.1',
+ light:'M7 2h10v20H7Z M11 7h2m-2 5h2m-2 5h2',
+ time:'M21 14a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 14l3-4 M9 1h6',
+ moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2'
+}
+function icon(name){
+ return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`
+}
+const systemTheme=matchMedia('(prefers-color-scheme: dark)')
+const picker=document.querySelector('select')
+picker.value=localStorage.getItem('michi-theme')||'auto'
+function theme(){
+ const dark=picker.value==='dark'||(picker.value==='auto'&&systemTheme.matches)
+ document.documentElement.classList.toggle('dark',dark)
+ document.querySelector('.switch span').innerHTML=icon(dark?'moon':'sun')
+ document.querySelector('.switch b').textContent=picker.selectedOptions[0].text
+}
+picker.onchange=()=>{localStorage.setItem('michi-theme',picker.value);theme()}
+systemTheme.onchange=theme
+theme()
+
+const qs=Array(3)
+let list=[0,1,2],i=0,counts,review=false
+const reader=document.createElement('dialog')
+reader.id='reader'
+reader.setAttribute('aria-label','標識カード')
+document.body.append(reader)
+function cardFromQuiz(id){
+ history.pushState({reading:true},'')
+ reader.innerHTML=`<button class="brand" onclick="returnToQuiz()">‹ 問題に戻る</button>
+ ${cardContent(id)}
+ <button class="row" aria-pressed="${learned.has(id)}" onclick="toggleKnown(${id},this)">${learned.has(id)?'✓ 覚えた':'覚えた'}</button>
+ <button onclick="returnToQuiz()">クイズの続きへ</button>`
+ reader.showModal()
+ reader.scrollTop=0
+}
+function returnToQuiz(){
+ if(reader.open)history.back()
+}
+reader.oncancel=e=>{e.preventDefault();returnToQuiz()}
+window.addEventListener('popstate',()=>{
+ if(!reader.open)return
+ reader.close()
+ app.querySelector('.star').textContent=stars.has(list[i])?'★':'☆'
+})
+function visual(k){
+ const sign=qs[k][0]
+ return `${k>=24?'':signId(k)!==null?qs[k][0]:`<svg viewBox="0 0 360 160" style="background:#e5f4ff"><path fill="#c7e8dc" d="M0 110Q60 60 147 130T360 85V160H0"/><path stroke="#94a8bc" stroke-width="10" d="M180 80V160"/>${sign}</svg>`}`
+}
+function draw(a, feedback){
+document.querySelector('#badge').textContent='復習リスト  '+pending.size+'問'
+if(i===list.length){clearInterval(timer);
+app.innerHTML=`<article><strong>🏁 セット完了</strong><h2>今回の正答率　${Math.round(counts[1]/i*100)}%</h2><p>正解 ${counts[1]}　不正解 ${counts[0]}　わからない ${counts[2]}${mode?"　未回答 "+expired:""}</p><small>正解数 ÷ 出題数（未回答も含む）</small></article>`+(pending.size?`<article><b>復習リスト</b><p><small>同じ問題に2回連続で正解すると習得済み</small></p>${[...pending].map(([k,v])=>'<p>'+label(k)+'　'+(v.streak?'あと1回で習得（1/2）':v.reason+'（0/2）')+'</p>').join('')}</article><button onclick="start(true)">残り${pending.size}問を復習する</button>`:'')+'<button onclick="start(false)">もう一度全問に挑戦</button><button class="row" onclick="home()">ホームへ</button>';return}
+const k=list[i],[sign,q,right,note]=qs[k]
+app.innerHTML=`<section><b>${mode?'ミニテスト <span id=clock>180秒</span>':review?'苦手を復習':'一問一答'}</b><small>問 ${i+1} / ${list.length}</small></section><progress max="${list.length}" value="${i+(a!==undefined)}"></progress><article><section><strong>${label(k)}</strong><button class="star" aria-label="お気に入り" onclick="star(this,${k})">${stars.has(k)?"★":"☆"}</button></section>${visual(k)}<h2>${q}</h2></article>`+(a===undefined?`<section><button aria-label="まる" onclick="answer(1)">○</button><button aria-label="ばつ" onclick="answer(0)">×</button></section><button id="unsure" onclick="answer(2)">？　わからない</button><footer><small>迷ったら「わからない」で復習リストに追加</small></footer>`:`<aside class="${a===right?'ok':''}"><b>${feedback}</b><p>正解は ${right?'○':'×'}。 ${note}</p>${a!==right && a!==2 ? `<div class="tip"><b>✦ ワンポイントアドバイス</b>${tips[k]}</div>` : ""}</aside>${signId(k)!==null?'<button class="row" onclick="cardFromQuiz('+signId(k)+')">標識カードを読む</button>':''}<button id="expand" onclick="openGuide(${a})">${k>=24?'解説を読む':'図解を見る'}・質問する</button><div id="guide" hidden></div><button onclick="next()">${i+1===list.length?'結果を見る':'次の問題へ'}　→</button>`)}
+const tips=Array(3),guides=Array(3)
+const signals=[
+ [2,true,'赤の点滅では、普通車は徐行だけで進める。',0,'赤の点滅では停止位置で一時停止が必要だよ。','赤点滅は「止まる、確かめる、進む」。'],
+ [1,true,'黄の点滅では、他の交通に注意して進むことができる。',1,'黄の点滅は他の交通に注意して進める合図だよ。','点滅なら、黄は注意、赤は一時停止。'],
+ [1,false,'黄色に変わったとき、安全に停止できても加速して進んでよい。',0,'黄の点灯では原則として停止位置を越えて進めないよ。変わった時点で近すぎて安全に停止できない場合は例外だよ。','黄色は「急げ」ではなく、まず安全に止まれるかを考えよう。'],
+ [2,false,'赤信号で矢印信号もないとき、交差点に入る前の普通車は停止線の直前で止まる。',1,'停止線がある場合、停止位置はその直前だよ。','線を踏む前にストップ。']
+]
+for(const [n,flash,q,r,note,tip] of signals){
+ const title=['青','黄','赤'][n]+(flash?'の点滅':'の点灯')
+ const x=112+n*68
+ const sign='<rect x="80" y="37" width="200" height="70" rx="32" fill="#203146"/>'+[0,1,2].map(j=>'<circle cx="'+(112+j*68)+'" cy="72" r="23" fill="'+(j===n?['green','#ffca28','#ff5145'][j]:'#485469')+'"/>').join('')+'<text x="180" y="138" text-anchor="middle" font-weight="bold">'+title+'</text>'
+ qs.push([sign,q,r,note])
+ tips.push(tip)
+ guides.push([title,note+' '+tip,'覚え方は？',tip,/覚え|コツ/,[x-28,44,56,56]])
+}
+buildSigns()
+addBank()
+const state=JSON.parse(localStorage.getItem('michi1')||'{}')
+const pending=new Map(state.pending),stars=new Set(state.stars),stats=state.stats||{}
+const app=document.querySelector('#app')
+const all=qs.map((_,k)=>k),label=k=>k>=24?meta[k].topic:signId(k)===null?'信号 '+(k-2):'標識 '+(signId(k)+1)
+let expired=0,timer,deadline,mode
+function save(){
+ localStorage.setItem('michi1',JSON.stringify({pending:[...pending],stars:[...stars],stats,days,attempts,missedScenes:[...missedScenes]}))
+}
+function star(btn,k){
+ if(stars.has(k))stars.delete(k);else stars.add(k)
+ btn.textContent=stars.has(k)?'★':'☆';save()
+}
+function home(){
+ if(activeExam&&!leaveExam())return
+ clearInterval(timer)
+ window.scrollTo(0,0)
+ const [total,right]=Object.values(stats).reduce(([t,r],v)=>[t+v[0],r+v[1]],[0,0])
+ document.querySelector('#badge').textContent='普通車 AT'
+ app.innerHTML=`<article class="hero">
+ <svg aria-hidden="true" viewBox="0 0 400 210" preserveAspectRatio="xMaxYMid slice">
+ <defs><linearGradient id="sky"><stop stop-color="#153350"/><stop offset="1" stop-color="#326a85"/></linearGradient></defs>
+ <path fill="url(#sky)" d="M-200 0H400V210H-200z"/>
+ <circle cx="329" cy="66" r="29" fill="#ffd393"/>
+ <path fill="#518ba0" d="M183 126l91-70 37 30 32-15 57 34v105H183z"/>
+ <path fill="#2b706e" d="M175 129Q246 93 304 102T400 75V210H175Z"/>
+ <path fill="#195153" d="M-200 107H168Q242 83 310 122T400 120V210H-200Z"/>
+ <path fill="#0d3844" d="M-200 143H160Q240 180 400 114V210H-200Z"/>
+ <path d="M315 103C183 127 459 113 247 210H394C428 108 215 130 315 103" fill="#24364c" stroke="#ace4cf" stroke-width="3"/>
+ <path d="M310 106C210 127 448 115 319 211" fill="none" stroke="white" stroke-width="3" stroke-dasharray="10 9"/>
+ <path fill="#0c3540" d="M364 119l12-40 13 40h-10v10h-5v-10zM228 130l9-32 10 32z"/>
+ </svg>
+ <div><small>累計正答率</small>
+ <h2>${total?Math.round(right/total*100)+'%':'—'}</h2>
+ <small>回答 ${total}問　正解 ${right}問</small><br>
+ <button onclick="start(false)">一問一答を始める　→</button></div></article>
+ <section class="tiles"><button onclick="start(true)" ${pending.size?'':'disabled'}>${icon("review")}復習　${pending.size}問</button><button onclick="start(false,[...stars])" ${stars.size?'':'disabled'}>${icon("star")}保存　${stars.size}問</button></section>
+ <button class="row" onclick="book()">${icon('sign')}<span>標識図鑑<small>学習モード　覚えた ${learned.size} / ${lessons.length}</small></span></button>
+ <button class="row" onclick="records()">${icon('review')}<span>学習記録・バックアップ<small>今日 ${days[dateKey()]?.[0]||0}問　${streak()}日連続</small></span></button>
+ ${topicMenu()}
+ <button class="row test" onclick="miniTest()">${icon("time")}<span>ミニテスト<small>7問 ・ 3分</small></span></button>
+
+ <footer><small id="offline">${offline}</small>
+ <button id="checkUpdate" onclick="checkUpdate(true)">アプリの更新を確認</button>
+ <small id="updateNote" role="status">${updateText}</small></footer>`
+ checkUpdate()
+}
+
+function miniTest(){
+ const pool=[...all]
+ const keys=[]
+ while(keys.length<7)keys.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
+ start(false,keys,true)
+}
+function start(r,keys=all,test=false){
+ clearInterval(timer);expired=0;mode=test;review=r;list=r?[...pending.keys()]:[...keys];i=0;counts=[0,0,0]
+ if(test){
+ deadline=Date.now()+180000
+ timer=setInterval(()=>{
+ const clock=document.querySelector('#clock')
+ if(!clock)return
+ const left=Math.max(0,Math.ceil((deadline-Date.now())/1000))
+ clock.textContent=left+'秒'
+ if(!left){expired=list.length-i;i=list.length;draw()}
+ },250)
+ }
+ draw()
+}
+function next(){
+ i++;draw();window.scrollTo(0,0)
+}
+function openGuide(choice){
+  const existing=document.querySelector('#guide')
+  if(existing.childElementCount){
+    existing.hidden=false
+    document.querySelector('#expand').hidden=true
+    existing.scrollIntoView()
+    return
+  }
+  const k=list[i], [title,body,example,reply,pattern]=guides[k]
+  const box=document.querySelector('#guide')
+  const [x,y,w,h]=guides[k][5]||[]
+  box.innerHTML=`<article><strong>${k>=24?'解説':'図解'}　${label(k)}</strong><h2>${title}</h2>
+  ${k>=24?'':signId(k)!==null?qs[k][0]:`<svg viewBox="75 0 210 160" role="img" aria-label="${title}" style="background:#ecf5ff">${qs[k][0]}
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" rx="6" stroke="white" stroke-width="6"/>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" rx="6" stroke="#00856e" stroke-width="3"/></svg>`}
+  <p>${body}</p><hr><h2>この問題について質問</h2>
+  <small>「回答を見る」は端末内の教材を使うよ。</small>
+  <div aria-live="polite"></div>
+  <button id="example">${example}</button> <button id="why">なぜ？</button>
+  <form><textarea aria-label="この問題への質問" placeholder="どこが気になった？" maxlength="200" rows="3" required></textarea>
+  <footer><small id="length">0 / 200</small><button disabled>回答を見る</button></footer></form>
+  <hr><h2>ChatGPT用の質問文</h2>
+  <small>上の質問と問題・回答・解説をコピーするよ。空欄なら理由を聞く文になるよ。ChatGPTで貼り付けて送信してね。</small>
+  <details><summary>コピーする内容を確認</summary><textarea id="draft" aria-label="質問の下書き" rows="8" readonly></textarea></details>
+  <button id="copyChat">質問文をコピー</button>
+  <p id="copyStatus" role="status"></p>
+  <button id="closeGuide">解説を閉じる</button></article>`
+  const input=box.querySelector('textarea'), log=box.querySelector('[aria-live]')
+  const preview=box.querySelector('#draft')
+  const status=box.querySelector('#copyStatus')
+  const details=box.querySelector('details')
+  function sync(){
+    const text=input.value.trim()
+    box.querySelector('#length').textContent=input.value.length+' / 200'
+    box.querySelector('form button').disabled=!text
+    preview.value=[
+      '日本の普通車の学科試験を勉強中です。次の疑問を、具体例と覚え方を交えて簡潔に解説してください。判断に必要な条件が足りない場合は明示してください。',
+      (k>=24?'分野：':signId(k)===null?'信号：':'標識：')+title,
+      '問題：'+qs[k][1],
+      '正解：'+(qs[k][2]?'○':'×'),
+      '自分の回答：'+['×','○','わからない'][choice],
+      '教材の解説：'+qs[k][3],
+      '質問：'+(text||'なぜこの正解になるのか、もう少し詳しく教えてください。')
+    ].join('\n')
+    status.textContent=''
+  }
+  input.oninput=sync
+  sync()
+  for(const chip of box.querySelectorAll('#example,#why')){
+    chip.onclick=()=>{input.value=chip.textContent;sync();input.focus()}
+  }
+  box.querySelector('#copyChat').onclick=async()=>{
+    const draft=preview.value
+    const expanded=details.open
+    details.open=true
+    preview.focus({preventScroll:true})
+    preview.select()
+    preview.setSelectionRange(0,draft.length)
+    let copied=false
+    try{copied=document.execCommand('copy')}catch{}
+    if(!copied && navigator.clipboard){
+      try{await navigator.clipboard.writeText(draft);copied=true}catch{}
+    }
+    if(draft!==preview.value||!box.isConnected)return
+    if(!copied){
+      status.textContent='自動コピーできなかったよ。上の文を長押しして全文をコピーしてね。'
+      preview.scrollIntoView({block:'nearest'})
+      return
+    }
+    preview.blur()
+    details.open=expanded
+    status.textContent='コピー済み。ChatGPTに貼り付けて送信してね。'
+  }
+  function ask(q){
+    
+    if(!q.trim())return
+    const card=document.createElement('aside')
+    const question=document.createElement('b'), answerText=document.createElement('p')
+    question.textContent=q
+    answerText.textContent=pattern.test(q.normalize('NFKC'))?reply:/^(なぜ|どうして|なんで)[?？。]*$/.test(q.trim())?body:'この質問への回答は教材にはないよ。下の質問例を試してね。'
+    card.append(question,answerText);log.append(card);input.blur()
+    card.scrollIntoView({block:'nearest'})
+  }
+  box.querySelector('form').onsubmit=e=>{e.preventDefault();ask(input.value)}
+
+  box.querySelector('#closeGuide').onclick=()=>{box.hidden=true;document.querySelector('#expand').hidden=false;document.querySelector('#expand').focus()}
+  document.querySelector('#expand').hidden=true
+  box.hidden=false;box.scrollIntoView({block:'start'})
+}
+function answer(a){
+  const k=list[i],ok=a===qs[k][2]
+  counts[a===2?2:Number(ok)]++
+  const feedback=recordAnswer(k,a)
+  save()
+  if(mode)next()
+  else draw(a,feedback)
+}
+function recordAnswer(k,a){
+  const ok=a===qs[k][2],previous=pending.get(k)
+  let feedback='正解！'
+  if(!ok){
+    const reason=a===2?'わからない':'不正解'
+    pending.set(k,{reason,streak:0})
+    feedback=reason+(previous?.streak?' ・ 連続正解をリセット（0/2）':' ・ 復習に残したよ（0/2）')
+  }else if(previous){
+    previous.streak++
+    if(previous.streak===2){
+      pending.delete(k)
+      feedback='🎉 2回連続正解！ 習得済み'
+    }else{
+      feedback='正解！ あと1回で習得（1/2）'
+    }
+  }
+
+  const record=stats[k]??=[0,0]
+  logAnswer(ok)
+  record[0]++
+  if(ok)record[1]++
+  return feedback
+}
+</script><script src="phone.js"></script><script src="exam.js"></script><script>home()</script></html>
