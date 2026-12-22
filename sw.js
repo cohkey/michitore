@@ -1,9 +1,11 @@
-const version='michi-shell-2dfb448822a8'
+const version='michi-shell-98a8a4d3e66b'
 const files=['index.html','manifest.webmanifest','icon.png','signs.js','bank.js','exam.js','phone.js',
- ...Array.from({length:20},(_,n)=>'signs/'+n+'.png')]
+ ...Array.from({length:249},(_,n)=>'signs/'+n+'.png')]
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)
- await cache.addAll(files.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))
+ for(let start=0;start<files.length;start+=32){
+  await cache.addAll(files.slice(start,start+32).map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))
+ }
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const key of await caches.keys()){

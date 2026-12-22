@@ -70,7 +70,13 @@ function examMenu(){
  <button class="row" onclick="home()">ホームへ</button>`
 }
 function beginExam(full){
- const keys=sample(all.filter(k=>full||meta[k].first),full?90:50)
+ // 教材の増減で効果測定が標識だけに偏らないようにする。
+ const eligible=all.filter(k=>full||meta[k].first)
+ const signs=eligible.filter(k=>signId(k)!==null)
+ const regulatory=signs.filter(k=>lessons[signId(k)][0]!==3)
+ const guidance=signs.filter(k=>lessons[signId(k)][0]===3)
+ const keys=shuffled([...sample(regulatory,full?14:9),...(full?sample(guidance,2):[]),
+  ...sample(eligible.filter(k=>signId(k)===null),full?74:41)])
  if(full)keys.push(...shuffled([-1,-2,-3,-4,-5]))
  activeExam={full,keys,answers:keys.map(k=>Array(k<0?3:1).fill(null)),flags:new Set(),pos:0,end:Date.now()+(full?50:30)*60000}
  timer=setInterval(tick,500)

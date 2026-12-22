@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="2dfb448822a8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="98a8a4d3e66b"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -102,7 +102,16 @@ body:has(#reader[open]){overflow:hidden}
 #examList{margin-bottom:16px}
 details svg{width:100%}
 article details{border-top:1px solid var(--line)}
-</style><main><header><button class="brand" onclick="home()"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#148472"/><path d="M7 25L13 7M25 25L19 7M16 10V24" stroke="white" stroke-width="2.5" stroke-dasharray="20 0 4 2 4 2"/></svg>みちトレ</button><strong id="badge"></strong><label class="switch"><span style="display:flex"></span><b></b>⌄<select aria-label="配色"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label></header><div id="app"></div><footer><small><a href="https://www.npa.go.jp/bureau/traffic/20261106kyousoku.pdf" target="_blank" rel="noopener">教材の参考資料　警察庁「交通の方法に関する教則」</a><br><a href="https://www.mlit.go.jp/road/sign/sign/douro/ichiran.pdf" target="_blank" rel="noopener">標識画像　国土交通省「道路標識一覧」を切り抜いて使用</a></small></footer></main>
+#studyDeck{width:auto;padding:11px 16px;font-size:14px}
+#grid button{overflow-wrap:anywhere;align-self:stretch}
+.compound{display:flex;flex-direction:column;align-items:center;background:white;border-radius:15px;padding:6px;margin:10px auto}
+.compound img.sign-img{height:122px;width:100%;margin:0;padding:0}
+.compound img+img{max-width:110px;height:42px;object-fit:contain}
+#grid .compound{width:88px;height:88px;margin:0 auto 10px}
+#grid .compound img.sign-img{height:53px;margin:0;padding:0}
+#grid .compound img+img{height:22px;max-width:74px}
+#app article h2{overflow-wrap:anywhere}
+</style><main><header><button class="brand" onclick="home()"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#148472"/><path d="M7 25L13 7M25 25L19 7M16 10V24" stroke="white" stroke-width="2.5" stroke-dasharray="20 0 4 2 4 2"/></svg>みちトレ</button><strong id="badge"></strong><label class="switch"><span style="display:flex"></span><b></b>⌄<select aria-label="配色"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label></header><div id="app"></div><footer><small><a href="https://www.npa.go.jp/bureau/traffic/20261106kyousoku.pdf" target="_blank" rel="noopener">教材の参考資料　警察庁「交通の方法に関する教則」</a><br><a href="https://www.mlit.go.jp/road/sign/sign/douro/ichiran.pdf" target="_blank" rel="noopener">標識画像　国土交通省「道路標識一覧」を切り抜き・組み合わせて使用</a></small></footer></main>
 <script src="bank.js"></script><script src="signs.js"></script><script>
 const icons={
  review:'M3 4v6h6 M3 10a9 9 0 1 1 2 8',
@@ -155,14 +164,14 @@ window.addEventListener('popstate',()=>{
 })
 function visual(k){
  const sign=qs[k][0]
- return `${k>=24?'':signId(k)!==null?qs[k][0]:`<svg viewBox="0 0 360 160" style="background:#e5f4ff"><path fill="#c7e8dc" d="M0 110Q60 60 147 130T360 85V160H0"/><path stroke="#94a8bc" stroke-width="10" d="M180 80V160"/>${sign}</svg>`}`
+ return `${k>=24&&k<200?'':signId(k)!==null?qs[k][0]:`<svg viewBox="0 0 360 160" style="background:#e5f4ff"><path fill="#c7e8dc" d="M0 110Q60 60 147 130T360 85V160H0"/><path stroke="#94a8bc" stroke-width="10" d="M180 80V160"/>${sign}</svg>`}`
 }
 function draw(a, feedback){
 document.querySelector('#badge').textContent='復習リスト  '+pending.size+'問'
 if(i===list.length){clearInterval(timer);
 app.innerHTML=`<article><strong>🏁 セット完了</strong><h2>今回の正答率　${Math.round(counts[1]/i*100)}%</h2><p>正解 ${counts[1]}　不正解 ${counts[0]}　わからない ${counts[2]}${mode?"　未回答 "+expired:""}</p><small>正解数 ÷ 出題数（未回答も含む）</small></article>`+(pending.size?`<article><b>復習リスト</b><p><small>同じ問題に2回連続で正解すると習得済み</small></p>${[...pending].map(([k,v])=>'<p>'+label(k)+'　'+(v.streak?'あと1回で習得（1/2）':v.reason+'（0/2）')+'</p>').join('')}</article><button onclick="start(true)">残り${pending.size}問を復習する</button>`:'')+'<button onclick="start(false)">もう一度全問に挑戦</button><button class="row" onclick="home()">ホームへ</button>';return}
 const k=list[i],[sign,q,right,note]=qs[k]
-app.innerHTML=`<section><b>${mode?'ミニテスト <span id=clock>180秒</span>':review?'苦手を復習':'一問一答'}</b><small>問 ${i+1} / ${list.length}</small></section><progress max="${list.length}" value="${i+(a!==undefined)}"></progress><article><section><strong>${label(k)}</strong><button class="star" aria-label="お気に入り" onclick="star(this,${k})">${stars.has(k)?"★":"☆"}</button></section>${visual(k)}<h2>${q}</h2></article>`+(a===undefined?`<section><button aria-label="まる" onclick="answer(1)">○</button><button aria-label="ばつ" onclick="answer(0)">×</button></section><button id="unsure" onclick="answer(2)">？　わからない</button><footer><small>迷ったら「わからない」で復習リストに追加</small></footer>`:`<aside class="${a===right?'ok':''}"><b>${feedback}</b><p>正解は ${right?'○':'×'}。 ${note}</p>${a!==right && a!==2 ? `<div class="tip"><b>✦ ワンポイントアドバイス</b>${tips[k]}</div>` : ""}</aside>${signId(k)!==null?'<button class="row" onclick="cardFromQuiz('+signId(k)+')">標識カードを読む</button>':''}<button id="expand" onclick="openGuide(${a})">${k>=24?'解説を読む':'図解を見る'}・質問する</button><div id="guide" hidden></div><button onclick="next()">${i+1===list.length?'結果を見る':'次の問題へ'}　→</button>`)}
+app.innerHTML=`<section><b>${mode?'ミニテスト <span id=clock>180秒</span>':review?'苦手を復習':'一問一答'}</b><small>問 ${i+1} / ${list.length}</small></section><progress max="${list.length}" value="${i+(a!==undefined)}"></progress><article><section><strong>${label(k)}</strong><button class="star" aria-label="お気に入り" onclick="star(this,${k})">${stars.has(k)?"★":"☆"}</button></section>${visual(k)}<h2>${q}</h2></article>`+(a===undefined?`<section><button aria-label="まる" onclick="answer(1)">○</button><button aria-label="ばつ" onclick="answer(0)">×</button></section><button id="unsure" onclick="answer(2)">？　わからない</button><footer><small>迷ったら「わからない」で復習リストに追加</small></footer>`:`<aside class="${a===right?'ok':''}"><b>${feedback}</b><p>正解は ${right?'○':'×'}。 ${note}</p>${a!==right && a!==2 ? `<div class="tip"><b>✦ ワンポイントアドバイス</b>${tips[k]}</div>` : ""}</aside>${signId(k)!==null?'<button class="row" onclick="cardFromQuiz('+signId(k)+')">標識カードを読む</button>':''}<button id="expand" onclick="openGuide(${a})">${k>=24&&k<200?'解説を読む':'図解を見る'}・質問する</button><div id="guide" hidden></div><button onclick="next()">${i+1===list.length?'結果を見る':'次の問題へ'}　→</button>`)}
 const tips=Array(3),guides=Array(3)
 const signals=[
  [2,true,'赤の点滅では、普通車は徐行だけで進める。',0,'赤の点滅では停止位置で一時停止が必要だよ。','赤点滅は「止まる、確かめる、進む」。'],
@@ -178,12 +187,14 @@ for(const [n,flash,q,r,note,tip] of signals){
  tips.push(tip)
  guides.push([title,note+' '+tip,'覚え方は？',tip,/覚え|コツ/,[x-28,44,56,56]])
 }
-buildSigns()
+// 7〜23は従来の標識用。文章問題は24から登録する。
+qs.length=guides.length=tips.length=24
 addBank()
+buildSigns()
 const state=JSON.parse(localStorage.getItem('michi1')||'{}')
 const pending=new Map(state.pending),stars=new Set(state.stars),stats=state.stats||{}
 const app=document.querySelector('#app')
-const all=qs.map((_,k)=>k),label=k=>k>=24?meta[k].topic:signId(k)===null?'信号 '+(k-2):'標識 '+(signId(k)+1)
+const all=qs.map((_,k)=>k),label=k=>k>=24&&k<200?meta[k].topic:signId(k)===null?'信号 '+(k-2):'標識 '+(signId(k)+1)
 let expired=0,timer,deadline,mode
 function save(){
  localStorage.setItem('michi1',JSON.stringify({pending:[...pending],stars:[...stars],stats,days,attempts,missedScenes:[...missedScenes]}))
@@ -261,8 +272,8 @@ function openGuide(choice){
   const k=list[i], [title,body,example,reply,pattern]=guides[k]
   const box=document.querySelector('#guide')
   const [x,y,w,h]=guides[k][5]||[]
-  box.innerHTML=`<article><strong>${k>=24?'解説':'図解'}　${label(k)}</strong><h2>${title}</h2>
-  ${k>=24?'':signId(k)!==null?qs[k][0]:`<svg viewBox="75 0 210 160" role="img" aria-label="${title}" style="background:#ecf5ff">${qs[k][0]}
+  box.innerHTML=`<article><strong>${k>=24&&k<200?'解説':'図解'}　${label(k)}</strong><h2>${title}</h2>
+  ${k>=24&&k<200?'':signId(k)!==null?qs[k][0]:`<svg viewBox="75 0 210 160" role="img" aria-label="${title}" style="background:#ecf5ff">${qs[k][0]}
   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" rx="6" stroke="white" stroke-width="6"/>
   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" rx="6" stroke="#00856e" stroke-width="3"/></svg>`}
   <p>${body}</p><hr><h2>この問題について質問</h2>
@@ -287,7 +298,7 @@ function openGuide(choice){
     box.querySelector('form button').disabled=!text
     preview.value=[
       '日本の普通車の学科試験を勉強中です。次の疑問を、具体例と覚え方を交えて簡潔に解説してください。判断に必要な条件が足りない場合は明示してください。',
-      (k>=24?'分野：':signId(k)===null?'信号：':'標識：')+title,
+      (k>=24&&k<200?'分野：':signId(k)===null?'信号：':'標識：')+title,
       '問題：'+qs[k][1],
       '正解：'+(qs[k][2]?'○':'×'),
       '自分の回答：'+['×','○','わからない'][choice],
