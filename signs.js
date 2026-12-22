@@ -291,7 +291,21 @@ function buildSigns(){
  })
 }
 let sortSigns='標識順'
-function book(){
+let bookPosition=null
+function openSign(id,button){
+ bookPosition={id,index:deck.indexOf(id),top:button.getBoundingClientRect().top,y:scrollY}
+ history.scrollRestoration='manual'
+ history.pushState({signDetail:true},'')
+ card(id)
+}
+function backToBook(){
+ if(history.state?.signDetail)history.back()
+ else book(bookPosition)
+}
+window.addEventListener('popstate',()=>{
+ if(document.querySelector('#backToBook'))book(bookPosition)
+})
+function book(position=null){
  clearInterval(timer)
  document.querySelector('#badge').textContent='標識学習'
  app.innerHTML=`<section><h2>標識図鑑</h2><small>覚えた ${learned.size} / ${lessons.length}</small></section>
@@ -305,7 +319,14 @@ function book(){
  app.querySelector('input').value=query
  const selects=app.querySelectorAll('select')
  selects[0].value=group;selects[1].value=filter;selects[2].value=sortSigns
- grid();scrollTo(0,0)
+ grid()
+ if(!position){scrollTo(0,0);return}
+ // 学習状況で並びが変わったら元の標識を、除外されたら同じ位置の隣の標識を使う。
+ const index=deck.includes(position.id)?deck.indexOf(position.id):Math.min(position.index,deck.length-1)
+ const target=document.querySelector('#grid').children[index]
+ const y=target&&index>=0?scrollY+target.getBoundingClientRect().top-position.top:position.y
+ scrollTo(0,Math.max(0,y))
+ bookPosition=null
 }
 function grid(){
  deck=lessons.map((_,id)=>id).filter(id=>{
@@ -325,7 +346,7 @@ function grid(){
  else deck.sort((a,b)=>rank(a)-rank(b))
  document.querySelector('#deckCount').textContent=deck.length+'件'
  document.querySelector('#studyDeck').disabled=!deck.length
- document.querySelector('#grid').innerHTML=deck.map(id=>`<button onclick="card(${id})">${signImage(id)}<small>${signNumbers[id]}</small>${lessons[id][1]}<small>${meta[quizId(id)].core?'重点 ・ ':''}${stars.has(quizId(id))?'★ ':''}${pending.has(quizId(id))?'要復習':learned.has(id)?'✓ 覚えた':'未習得'}</small></button>`).join('')||'<p>該当する標識はないよ。</p>'
+ document.querySelector('#grid').innerHTML=deck.map(id=>`<button onclick="openSign(${id},this)">${signImage(id)}<small>${signNumbers[id]}</small>${lessons[id][1]}<small>${meta[quizId(id)].core?'重点 ・ ':''}${stars.has(quizId(id))?'★ ':''}${pending.has(quizId(id))?'要復習':learned.has(id)?'✓ 覚えた':'未習得'}</small></button>`).join('')||'<p>該当する標識はないよ。</p>'
 }
 function cardContent(id){
  const [type,name,rule,tip,trap]=lessons[id],k=quizId(id)
@@ -335,11 +356,11 @@ function cardContent(id){
 }
 function card(id){
  const k=quizId(id),pos=deck.indexOf(id)
- app.innerHTML=`<section><button class="brand" onclick="book()">‹ 図鑑</button><small>${pos+1} / ${deck.length}</small></section>
+ app.innerHTML=`<section><button class="brand" id="backToBook" onclick="backToBook()">‹ 図鑑</button><small>${pos+1} / ${deck.length}</small></section>
  ${cardContent(id)}
  <button onclick="start(false,[${k}])">関連クイズに挑戦 →</button>
  <section class="tiles"><button aria-pressed="${learned.has(id)}" onclick="toggleKnown(${id})">${learned.has(id)?'✓ 覚えた':'覚えた'}</button>
- <button onclick="${pos+1<deck.length?'card('+deck[pos+1]+')':'book()'}">${pos+1<deck.length?'次の標識 →':'図鑑へ戻る'}</button></section>`
+ <button onclick="${pos+1<deck.length?'card('+deck[pos+1]+')':'backToBook()'}">${pos+1<deck.length?'次の標識 →':'図鑑へ戻る'}</button></section>`
  scrollTo(0,0)
 }
 function toggleKnown(id,button){
