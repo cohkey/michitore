@@ -354,11 +354,29 @@ function cardContent(id){
  ${signImage(id,name)}<h2>${name}</h2><p>${rule}</p>
  <aside class="ok"><b>覚え方</b><p>${tip}</p></aside><aside><b>間違えやすいポイント</b><p>${trap}</p></aside></article>`
 }
+let related=null
+function openRelated(id){
+ const origin={id,y:scrollY}
+ history.pushState({related:true},'')
+ related=origin
+ start(false,[quizId(id)],false,true)
+}
+function returnFromRelated(){
+ if(related&&history.state?.related)history.back()
+}
+window.addEventListener('popstate',()=>{
+ if(!related||reader.open||history.state?.related)return
+ const {id,y}=related
+ related=null
+ document.querySelector('#badge').textContent='標識学習'
+ card(id)
+ scrollTo(0,y)
+})
 function card(id){
  const k=quizId(id),pos=deck.indexOf(id)
  app.innerHTML=`<section><button class="brand" id="backToBook" onclick="backToBook()">‹ 図鑑</button><small>${pos+1} / ${deck.length}</small></section>
  ${cardContent(id)}
- <button onclick="start(false,[${k}])">関連クイズに挑戦 →</button>
+ <button onclick="openRelated(${id})">関連クイズに挑戦 →</button>
  <section class="tiles"><button aria-pressed="${learned.has(id)}" onclick="toggleKnown(${id})">${learned.has(id)?'✓ 覚えた':'覚えた'}</button>
  <button onclick="${pos+1<deck.length?'card('+deck[pos+1]+')':'backToBook()'}">${pos+1<deck.length?'次の標識 →':'図鑑へ戻る'}</button></section>`
  scrollTo(0,0)

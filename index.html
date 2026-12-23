@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="c5db3a6ac906"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="2be977c55199"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -111,7 +111,33 @@ article details{border-top:1px solid var(--line)}
 #grid .compound img.sign-img{height:53px;margin:0;padding:0}
 #grid .compound img+img{height:22px;max-width:74px}
 #app article h2{overflow-wrap:anywhere}
-</style><main><header><button class="brand" onclick="home()"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#148472"/><path d="M7 25L13 7M25 25L19 7M16 10V24" stroke="white" stroke-width="2.5" stroke-dasharray="20 0 4 2 4 2"/></svg>みちトレ</button><strong id="badge"></strong><label class="switch"><span style="display:flex"></span><b></b>⌄<select aria-label="配色"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label></header><div id="app"></div><footer><small><a href="https://www.npa.go.jp/bureau/traffic/20261106kyousoku.pdf" target="_blank" rel="noopener">教材の参考資料　警察庁「交通の方法に関する教則」</a><br><a href="https://www.mlit.go.jp/road/sign/sign/douro/ichiran.pdf" target="_blank" rel="noopener">標識画像　国土交通省「道路標識一覧」を切り抜き・組み合わせて使用</a></small></footer></main>
+.returnSign{width:auto;background:transparent;color:var(--mint);padding:0 4px;margin:0 0 8px}
+#soundBtn{border:1px solid var(--line);background:var(--card);color:var(--mint);border-radius:50%;width:44px;height:44px;padding:10px;margin:0;flex-shrink:0}
+#soundPanel{width:min(94vw,430px);border:none;border-radius:24px;background:var(--bg);color:var(--fg);padding:18px;max-height:90dvh}
+#soundPanel::backdrop{background:#06142799}
+#soundPanel label{display:flex;align-items:center;justify-content:space-between;font-weight:700;min-height:44px}
+#soundPanel input{accent-color:var(--mint)}
+#soundPanel input[type=checkbox]{width:25px;height:25px}
+#soundPanel input[type=range]{min-width:0;flex:1;height:44px}
+#soundPanel output{min-width:48px;text-align:right}
+#soundPanel .preview button{font-size:13px;padding:10px 0;margin:0;background:var(--soft);color:var(--mint)}
+#soundPanel .preview button:disabled{background:var(--bg);color:var(--muted)}
+@media(max-width:439px){#badge{display:none}.switch{margin-left:auto}}
+@media(max-width:345px){header{gap:3px}.switch{padding:0 7px}.brand{font-size:17px}}
+</style><main><header><button class="brand" onclick="home()"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#148472"/><path d="M7 25L13 7M25 25L19 7M16 10V24" stroke="white" stroke-width="2.5" stroke-dasharray="20 0 4 2 4 2"/></svg>みちトレ</button><strong id="badge"></strong><label class="switch"><span style="display:flex"></span><b></b>⌄<select aria-label="配色"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><button id="soundBtn" aria-label="音の設定" onclick="openSound()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><g fill="var(--card)"><circle cx="9" cy="6" r="2.5"/><circle cx="16" cy="12" r="2.5"/><circle cx="8" cy="18" r="2.5"/></g></svg></button></header>
+<dialog id="soundPanel" aria-label="音の設定">
+<section><h2>音の設定</h2><button class="star" aria-label="設定を閉じる" onclick="this.closest('dialog').close()">×</button></section>
+<article><label for="music">BGM<input type="checkbox" id="music"></label>
+<small>朝のドライブ ・ 48秒ループ</small>
+<section><input type="range" min="0" max="100" id="musicLevel" aria-label="BGM音量"><output></output></section></article>
+<article><label for="effects">効果音<input type="checkbox" id="effects"></label>
+<small>クイズの正解・不正解を音でお知らせ</small>
+<section><input type="range" min="0" max="100" id="effectsLevel" aria-label="効果音量"><output></output></section>
+<section class="tiles preview"><button onclick="cue(true)">正解音を試す</button><button onclick="cue(false)">不正解音を試す</button></section></article>
+<small>設定はこの端末に自動保存。次回は画面をタップすると音が有効になるよ。</small>
+<p role="status" id="soundStatus"></p>
+<button onclick="this.closest('dialog').close()">完了</button>
+</dialog><div id="app"></div><footer><small><a href="https://www.npa.go.jp/bureau/traffic/20261106kyousoku.pdf" target="_blank" rel="noopener">教材の参考資料　警察庁「交通の方法に関する教則」</a><br><a href="https://www.mlit.go.jp/road/sign/sign/douro/ichiran.pdf" target="_blank" rel="noopener">標識画像　国土交通省「道路標識一覧」を切り抜き・組み合わせて使用</a></small></footer></main>
 <script src="bank.js"></script><script src="signs.js"></script><script>
 const icons={
  review:'M3 4v6h6 M3 10a9 9 0 1 1 2 8',
@@ -166,7 +192,17 @@ function visual(k){
  const sign=qs[k][0]
  return `${k>=24&&k<200?'':signId(k)!==null?qs[k][0]:`<svg viewBox="0 0 360 160" style="background:#e5f4ff"><path fill="#c7e8dc" d="M0 110Q60 60 147 130T360 85V160H0"/><path stroke="#94a8bc" stroke-width="10" d="M180 80V160"/>${sign}</svg>`}`
 }
-function draw(a, feedback){
+function draw(a,feedback){
+ renderQuestion(a,feedback)
+ if(related){
+  const back=document.createElement('button')
+  back.className='returnSign'
+  back.textContent=a===undefined&&i<list.length?'‹ 中断して標識に戻る':'‹ 標識に戻る'
+  back.onclick=returnFromRelated
+  app.prepend(back)
+ }
+}
+function renderQuestion(a, feedback){
 document.querySelector('#badge').textContent='復習リスト  '+pending.size+'問'
 if(i===list.length){clearInterval(timer);
 app.innerHTML=`<article><strong>🏁 セット完了</strong><h2>今回の正答率　${Math.round(counts[1]/i*100)}%</h2><p>正解 ${counts[1]}　不正解 ${counts[0]}　わからない ${counts[2]}${mode?"　未回答 "+expired:""}</p><small>正解数 ÷ 出題数（未回答も含む）</small></article>`+(pending.size?`<article><b>復習リスト</b><p><small>同じ問題に2回連続で正解すると習得済み</small></p>${[...pending].map(([k,v])=>'<p>'+label(k)+'　'+(v.streak?'あと1回で習得（1/2）':v.reason+'（0/2）')+'</p>').join('')}</article><button onclick="start(true)">残り${pending.size}問を復習する</button>`:'')+'<button onclick="start(false)">もう一度全問に挑戦</button><button class="row" onclick="home()">ホームへ</button>';return}
@@ -204,6 +240,7 @@ function star(btn,k){
  btn.textContent=stars.has(k)?'★':'☆';save()
 }
 function home(){
+ related=null
  if(activeExam&&!leaveExam())return
  clearInterval(timer)
  window.scrollTo(0,0)
@@ -244,7 +281,9 @@ function miniTest(){
  while(keys.length<7)keys.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])
  start(false,keys,true)
 }
-function start(r,keys=all,test=false){
+function start(r,keys=all,test=false,fromSign=false){
+ if(!fromSign)related=null
+ scrollTo(0,0)
  clearInterval(timer);expired=0;mode=test;review=r;list=r?[...pending.keys()]:[...keys];i=0;counts=[0,0,0]
  if(test){
  deadline=Date.now()+180000
@@ -353,6 +392,7 @@ function openGuide(choice){
 function answer(a){
   const k=list[i],ok=a===qs[k][2]
   counts[a===2?2:Number(ok)]++
+  if(!mode&&a!==2)cue(ok)
   const feedback=recordAnswer(k,a)
   save()
   if(mode)next()
@@ -381,4 +421,4 @@ function recordAnswer(k,a){
   if(ok)record[1]++
   return feedback
 }
-</script><script src="phone.js"></script><script src="exam.js"></script><script>home()</script></html>
+</script><script src="sound.js"></script><script src="phone.js"></script><script src="exam.js"></script><script>home()</script></html>
