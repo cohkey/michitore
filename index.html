@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="2be977c55199"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="cf9fddc7b1f9"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -136,6 +136,8 @@ article details{border-top:1px solid var(--line)}
 <section class="tiles preview"><button onclick="cue(true)">正解音を試す</button><button onclick="cue(false)">不正解音を試す</button></section></article>
 <small>設定はこの端末に自動保存。次回は画面をタップすると音が有効になるよ。</small>
 <p role="status" id="soundStatus"></p>
+<button id="restartAudio" aria-label="音を再開・テスト" class="row" onclick="restartAudio()">音を再開・テスト</button>
+<p><small>聞こえないときは、消音モードとメディア音量、イヤホンなどの出力先を確認してね。</small></p>
 <button onclick="this.closest('dialog').close()">完了</button>
 </dialog><div id="app"></div><footer><small><a href="https://www.npa.go.jp/bureau/traffic/20261106kyousoku.pdf" target="_blank" rel="noopener">教材の参考資料　警察庁「交通の方法に関する教則」</a><br><a href="https://www.mlit.go.jp/road/sign/sign/douro/ichiran.pdf" target="_blank" rel="noopener">標識画像　国土交通省「道路標識一覧」を切り抜き・組み合わせて使用</a></small></footer></main>
 <script src="bank.js"></script><script src="signs.js"></script><script>
