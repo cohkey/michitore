@@ -51,7 +51,7 @@ function records(){
  scrollTo(0,0)
 }
 function backup(){
- const data={version:1,study:{pending:[...pending],stars:[...stars],stats,days,attempts,missedScenes:[...missedScenes]},known:[...learned],theme:picker.value}
+ const data={version:1,study:{pending:[...pending],stars:[...stars],stats,days,attempts,missedScenes:[...missedScenes]},completedTopics:[...studyDone],known:[...learned],theme:picker.value}
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
  a.download='michitore-'+dateKey()+'.json'
@@ -64,7 +64,8 @@ async function restore(input){
  input.value=''
  try{
   if(file.size>2000000)throw Error()
-  const {version,study,known,theme}=JSON.parse(await file.text())
+  const {version,study,known,theme,completedTopics}=JSON.parse(await file.text())
+  if(completedTopics!==undefined&&(!Array.isArray(completedTopics)||!completedTopics.every(n=>Number.isInteger(n)&&n>=0&&n<studyTopics.length)))throw Error()
   const valid=k=>all.includes(k)||printKeys.includes(k)
   const rows=(o,key)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(([k,v])=>
    key(k)&&Array.isArray(v)&&v.length===2&&v.every(n=>Number.isSafeInteger(n)&&n>=0)&&v[1]<=v[0])
@@ -75,6 +76,7 @@ async function restore(input){
    !rows(study.stats,k=>valid(Number(k))&&String(Number(k))===k)||
    !rows(study.days,k=>/^\d{4}-\d{2}-\d{2}$/.test(k)))throw Error()
   if(!confirm('この端末の学習記録と設定をファイルの内容で置き換える？'))return
+  if(completedTopics)localStorage.setItem('michi-study',JSON.stringify(completedTopics))
   localStorage.setItem('michi1',JSON.stringify(study))
   localStorage.setItem('michi-known',JSON.stringify(known))
   localStorage.setItem('michi-theme',theme)

@@ -366,8 +366,14 @@ function returnFromRelated(){
 }
 window.addEventListener('popstate',()=>{
  if(!related||reader.open||history.state?.related)return
- const {id,y}=related
+ const {id,y,study,opened}=related
  related=null
+ if(study!==undefined){
+  studyRead(study)
+  app.querySelectorAll('.studyCard').forEach((d,j)=>d.open=opened[j])
+  scrollTo(0,y)
+  return
+ }
  document.querySelector('#badge').textContent='標識学習'
  card(id)
  scrollTo(0,y)

@@ -160,3 +160,84 @@ function shortSet(core){
  const keys=sample(all.filter(k=>!core||meta[k].core),10)
  start(false,keys)
 }
+
+// 各分野の導入と、教材の並びに対応する見出し。設問の正誤ペアは一つの項目として読む。
+const studyTopics=[
+ ['運転者の心得','昨夜のお酒、朝なら大丈夫？','眠った時間だけでは、体内に残るアルコールの量は判断できません。翌朝に運転の予定があるなら前夜から飲酒を控え、少しでも不安があれば別の交通手段を選びます。','飲酒と運転 翌朝の判断 周囲の責任 スマホの操作 薬の影響 体調の確認 全席のベルト 免許証の携帯 AT限定の条件'],
+ ['AT車・発進と停止','駐車場でバックする前に','ブレーキを踏んで完全に止まり、シフトをRに入れ、表示と周囲を確認します。アクセルを踏まなくても車が動くことがあるので、速度はブレーキで慎重に調整します。','クリープ現象 DとRの確認 始動の手順 前進と後退 下り坂のN 坂道発進 ペダルの位置 ドアの開け方 運転姿勢'],
+ ['信号の意味','同じ黄色でも、点灯と点滅でどう違う？','点灯なら、変わった瞬間に安全に止まれるかを判断します。点滅なら周囲の交通に注意して進めます。交差点の見通しなどによっては別に徐行が必要です。','赤の点滅 黄の点滅 黄の点灯 赤と停止線 青でも進めないとき 青い矢印 黄色い矢印 警察官の指示 左折可'],
+ ['通行位置・通行区分','コンビニの入口で歩道を横切るとき','誰も見えなくても歩道の直前で一時停止します。車の陰や後方から近づく自転車にも注意し、歩行者の通行を妨げないことを確かめてから進みます。','道路の中央 左側通行 歩道を横切るとき 路側帯 通行帯の選択 進行方向の指定 安全地帯 障害物を避けるとき'],
+ ['交差点・優先関係','白いA車から見て、左はどっち？','信号や優先の指定がなく、道幅が同じような交差点です。A車は画面の左を向いているので、運転席から見た左は画面の下。そこから来る赤いB車の進行を妨げないようにします。','左方優先 優先道路 道幅の違い 右折と直進 左折の位置 右折の位置 一方通行での右折 環状交差点への進入 環道の進み方 緊急自動車への対応 緊急自動車の後ろ'],
+ ['歩行者の保護','横断歩道の手前で隣の車が止まっている','停止車の陰には歩行者がいるかもしれません。車の横を通って前に出る前に一時停止し、横断中の人や渡ろうとしている人がいないか確認します。','渡ろうとする人 死角のある横断歩道 停止車の横 安全な間隔 子どもの動き 歩行が難しい人 通学通園バス 横断歩道のない交差点'],
+ ['安全確認・合図','左折車線に移ってから左折する場合','車線を移る合図は進路変更の約3秒前。左折の合図は曲がる交差点の30m手前です。何のために合図を出すのかを分けて考えましょう。','右左折の距離 進路変更の時間 合図を消す時期 後続車との間隔 ミラーの死角 左折時の巻き込み 後退時の確認'],
+ ['速度・車間距離','前の車が急に止まったら','危険に気づいても、ブレーキが効き始めるまで車は進みます。その間の空走距離と、効き始めてから止まるまでの制動距離を足したものが停止距離です。','停止距離の内訳 速度と制動距離 車間距離 見通しの悪い交差点 徐行する場所 急ブレーキ'],
+ ['踏切','前の車が動いた。続いて入れる？','遮断機が上がっていても、出口に自分の車が収まらないと線路上で止まることになります。まず向こう側の空きを確認。安全が確かめられるまでは手前で待ちます。','一時停止と確認 信号機のある踏切 警報と遮断機 出口の余裕'],
+ ['追い越し・追い抜き','前の車を抜くとき、進路を変えた？','前の車に追いつき、進路を変えてその前に出るのが追い越しです。進路を変えずに前に出る追い抜きも、横断歩道の手前などでは制限されます。','追い越す側 右折待ちの車 手前30m トンネルの条件 追い越されるとき'],
+ ['駐車・停車','迎えの車で3分待つとき','人を待つために車を止め続けるのは、運転席にいても駐車です。すでにそこにいる人が乗り降りするための短い停止とは、目的が違います。','人を待つとき 乗降と積み下ろし 交差点と曲がり角 横断歩道の前後 踏切の前後'],
+ ['悪天候・夜間','雨の夜、いつもと同じ距離で止まれる？','夜は歩行者の発見が遅れやすく、雨で路面がぬれると制動距離も延びやすくなります。速度を落として車間を広げ、早めに減速できる余裕をつくります。','ライトの切り替え 雨の降り始め 霧で見えないとき 雪道の操作'],
+ ['高速道路','出口を通り過ぎてしまったら','急な車線変更や後退は後続車との衝突につながります。そのまま次の出口まで進み、安全な場所で経路を確認します。','出口を逃したとき 本線への合流 減速車線 燃料の確認'],
+ ['事故対応・点検','事故が起きたとき、最初にすることは？','直ちに停止し、負傷者を救護して後続車による事故を防ぎます。救急車が必要なときは119番へ。事故の場所や負傷者の状況などを警察にも報告します。','事故直後の対応 タイヤの点検 ブレーキの異常']
+]
+const studyDone=new Set(JSON.parse(localStorage.getItem('michi-study')||'[]'))
+const studyLast=()=>Number(localStorage.getItem('michi-last-study'))
+function studyIndex(y=0){
+ document.querySelector('#badge').textContent='学習モード'
+ const last=studyLast()
+ app.innerHTML=`<section><button class="brand" onclick="home()">‹ ホーム</button><small>読了 ${studyDone.size} / ${studyTopics.length}分野</small></section>
+ <h2>ジャンルから学ぶ</h2>
+ <progress max="${studyTopics.length}" value="${studyDone.size}"></progress>
+ <button class="row" onclick="book()">${icon('sign')}<span>標識図鑑<small>覚えた ${learned.size} / ${lessons.length}枚</small></span></button>
+ ${studyTopics.map(([name,title],n)=>`<button class="row" onclick="studyOpen(${n})"><strong>${studyDone.has(n)?'✓':String(n+1).padStart(2,'0')}</strong><span>${name}<small>${localStorage.getItem('michi-last-study')!==null&&n===last?'前回 ・ ':''}${title}</small></span></button>`).join('')}`
+ scrollTo(0,y)
+}
+function studyOpen(n){
+ history.scrollRestoration='manual'
+ app.dataset.studyOrigin=scrollY
+ history.pushState({study:n},'')
+ studyRead(n)
+}
+function studyRead(n,y=0){
+ const [name,title,body,heads]=studyTopics[n]
+ localStorage.setItem('michi-last-study',n)
+ const keys=all.filter(k=>meta[k].topic===name)
+ const groups=new Map()
+ for(const k of keys){
+  if(!groups.has(meta[k].unit))groups.set(meta[k].unit,[])
+  groups.get(meta[k].unit).push(k)
+ }
+ const titles=heads.split(' ')
+ document.querySelector('#badge').textContent='学習モード'
+ app.innerHTML=`<section><button id="studyBack" class="brand" onclick="history.back()">‹ ジャンル</button><small>${groups.size}項目</small></section>
+ <article><strong>${name}</strong><h2>${title}</h2>
+ ${name==='交差点・優先関係'?printArt('equal'):''}
+ <p>${body}</p></article>
+ <h2>押さえておきたいポイント</h2>
+ ${[...groups.values()].map((pair,j)=>{
+  const k=pair[0],yes=pair.find(x=>qs[x][2]),no=pair.find(x=>!qs[x][2])
+  return `<details class="studyCard" ${j===0?'open':''}><summary>${titles[j]}</summary>
+  ${visual(k)}<p>${qs[k][3]}</p>
+  ${yes!==undefined?'<p><b>○　</b>'+qs[yes][1]+'</p>':''}
+  ${no!==undefined?'<p><b>×　</b>'+qs[no][1]+'</p>':''}
+  <aside class="ok"><b>覚え方</b><p>${tips[k]}</p></aside></details>`
+ }).join('')}
+ <button class="row" id="studyMark" aria-pressed="${studyDone.has(n)}" onclick="markStudy(${n},this)">${studyDone.has(n)?'✓ 読了済み':'読了にする'}</button>
+ <button id="studyQuiz" onclick="studyQuiz(${n})">確認クイズ　${Math.min(5,groups.size)}問</button>
+ <button class="row" onclick="history.back()">ジャンル一覧に戻る</button>`
+ scrollTo(0,y)
+}
+function markStudy(n,btn){
+ if(studyDone.has(n))studyDone.delete(n)
+ else studyDone.add(n)
+ localStorage.setItem('michi-study',JSON.stringify([...studyDone]))
+ btn.setAttribute('aria-pressed',studyDone.has(n))
+ btn.textContent=studyDone.has(n)?'✓ 読了済み':'読了にする'
+}
+function studyQuiz(n){
+ const keys=all.filter(k=>meta[k].topic===studyTopics[n][0])
+ related={study:n,y:scrollY,opened:[...app.querySelectorAll('.studyCard')].map(d=>d.open)}
+ history.pushState({related:true},'')
+ start(false,sample(keys,5),false,true)
+}
+window.addEventListener('popstate',()=>{
+ if(document.querySelector('#studyBack')&&history.state?.study===undefined)studyIndex(Number(app.dataset.studyOrigin)||0)
+})

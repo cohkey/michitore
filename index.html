@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="9dd35cba4241"><meta name="michi-release" content="1.0.1 2026-12-29"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="5608983614e1"><meta name="michi-release" content="1.0.4 2026-12-30"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -129,6 +129,10 @@ article details{border-top:1px solid var(--line)}
 .printed{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px;background:white;color:#142436}
 .printed.side{flex-direction:row;justify-content:center}.printed.side img{max-width:46%!important}
 .sheetArt svg{display:block;width:100%;height:auto}.printed .sheetArt{width:100%;margin:0}
+.studyCard{padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0}
+.studyCard summary{cursor:pointer;font-weight:700;color:var(--fg)}
+.studyCard[open] summary{color:var(--mint)}
+.studyCard aside p{margin:4px 0 0}
 </style><main><header><button class="brand" onclick="home()"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#148472"/><path d="M7 25L13 7M25 25L19 7M16 10V24" stroke="white" stroke-width="2.5" stroke-dasharray="20 0 4 2 4 2"/></svg>みちトレ</button><strong id="badge"></strong><label class="switch"><span style="display:flex"></span><b></b>⌄<select aria-label="配色"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><button id="soundBtn" aria-label="音の設定" onclick="openSound()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><g fill="var(--card)"><circle cx="9" cy="6" r="2.5"/><circle cx="16" cy="12" r="2.5"/><circle cx="8" cy="18" r="2.5"/></g></svg></button></header>
 <dialog id="soundPanel" aria-label="音の設定">
 <section><h2>音の設定</h2><button class="star" aria-label="設定を閉じる" onclick="this.closest('dialog').close()">×</button></section>
@@ -148,6 +152,7 @@ article details{border-top:1px solid var(--line)}
 <script src="bank.js"></script><script src="signs.js"></script><script>
 const icons={
  review:'M3 4v6h6 M3 10a9 9 0 1 1 2 8',
+ book:'M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21',
  star:'M12 2l3 6.5 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',
  sign:'M12 2 2 12l10 10 10-10Z M12 8v5m0 3v.1',
  light:'M7 2h10v20H7Z M11 7h2m-2 5h2m-2 5h2',
@@ -206,7 +211,7 @@ function draw(a,feedback){
  if(related){
   const back=document.createElement('button')
   back.className='returnSign'
-  back.textContent=a===undefined&&i<list.length?'‹ 中断して標識に戻る':'‹ 標識に戻る'
+  back.textContent='‹ '+(a===undefined&&i<list.length?'中断して':'')+(related.study!==undefined?'学習':'標識')+'に戻る'
   back.onclick=returnFromRelated
   app.prepend(back)
  }
@@ -274,6 +279,7 @@ function home(){
  <small>回答 ${total}問　正解 ${right}問</small><br>
  <button onclick="start(false)">一問一答を始める　→</button></div></article>
  <section class="tiles"><button onclick="start(true)" ${pending.size?'':'disabled'}>${icon("review")}復習　${pending.size}問</button><button onclick="start(false,[...stars])" ${stars.size?'':'disabled'}>${icon("star")}保存　${stars.size}問</button></section>
+ <button class="row" onclick="studyIndex()">${icon('book')}<span>ジャンル別学習<small>読了 ${studyDone.size} / ${studyTopics.length}分野 ・ 確認クイズ付き</small></span></button>
  <button class="row" onclick="book()">${icon('sign')}<span>標識図鑑<small>学習モード　覚えた ${learned.size} / ${lessons.length}</small></span></button>
  <button class="row" onclick="records()">${icon('review')}<span>学習記録・バックアップ<small>今日 ${days[dateKey()]?.[0]||0}問　${streak()}日連続</small></span></button>
  ${topicMenu()}
