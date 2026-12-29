@@ -145,12 +145,12 @@ function sample(pool,count){
  return selected
 }
 function topicMenu(){
- const topics=[...new Set(meta.map(m=>m.topic))]
+ const topics=[...new Set(all.map(k=>meta[k].topic))]
  const important=all.filter(k=>meta[k].core)
- return `<button class="row test" onclick="examMenu()">${icon('time')}<span>効果測定<small>仮免 50問　／　本免 95問</small></span></button>
+ return `<button class="row test" onclick="examMenu()">${icon('time')}<span>効果測定<small>仮免 50問　／　本免 95問　／　教習所プリント</small></span></button>
  <button class="row" onclick="start(false,shuffled([${important}]))">${icon('star')}<span>頻出対策　${important.length}問<small>教材の重点項目を選定・実際の出題統計なし</small></span></button>
  <section class="tiles"><button onclick="shortSet(true)">直前対策 10問</button><button onclick="shortSet(false)">ランダム 10問</button></section>
- <h2>分野別クイズ　<small>${topics.length}分野・全${qs.length}問</small></h2>
+ <h2>分野別クイズ　<small>${topics.length}分野・全${all.length}問</small></h2>
  ${topics.map((topic,j)=>{
   const keys=all.filter(k=>meta[k].topic===topic)
   return `<button class="row" onclick="start(false,[${j<2?keys:shuffled(keys)}])">${icon(j===1?'light':'sign')}<span>${topic}<small>${keys.filter(k=>stats[k]).length} / ${keys.length}問に回答</small></span></button>`

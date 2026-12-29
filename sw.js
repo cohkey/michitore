@@ -1,5 +1,5 @@
-const version='michi-shell-cf9fddc7b1f9'
-const files=['index.html','manifest.webmanifest','icon.png','signs.js','bank.js','exam.js','phone.js','sound.js','drive.mp3','yes.mp3','no.mp3',
+const version='michi-shell-9dd35cba4241'
+const files=['index.html','manifest.webmanifest','icon.png','signs.js','bank.js','prints.js','exam.js','phone.js','sound.js','drive.mp3','yes.mp3','no.mp3',
  ...Array.from({length:249},(_,n)=>'signs/'+n+'.png')]
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)

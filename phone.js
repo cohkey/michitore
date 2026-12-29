@@ -43,6 +43,7 @@ function records(){
  ${Object.keys(days).sort().reverse().map(d=>`<section class="day"><b>${d}</b><small>${days[d][0]}問中 ${days[d][1]}問正解</small></section>`).join('')}</article>
  <article><h2>記録の引き継ぎ</h2>
  <p>記録はこのブラウザに保存されるよ。別の端末やホーム画面版へ移るときは、ファイルに保存して移行先で読み込もう。</p>
+ ${printKeys.length?'<small>プリントの問題ファイルは別に保管し、移行先で記録の復元前に読み込んでください。</small>':''}
  <button onclick="backup()">バックアップを保存</button>
  <button class="row" onclick="document.querySelector('#restore').click()">ファイルから復元</button>
  <input hidden id="restore" type="file" accept=".json,application/json" onchange="restore(this)">
@@ -64,7 +65,7 @@ async function restore(input){
  try{
   if(file.size>2000000)throw Error()
   const {version,study,known,theme}=JSON.parse(await file.text())
-  const valid=k=>all.includes(k)
+  const valid=k=>all.includes(k)||printKeys.includes(k)
   const rows=(o,key)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(([k,v])=>
    key(k)&&Array.isArray(v)&&v.length===2&&v.every(n=>Number.isSafeInteger(n)&&n>=0)&&v[1]<=v[0])
   if(!Array.isArray(study.missedScenes??[])||!(study.missedScenes??[]).every(n=>Number.isInteger(n)&&n>=0&&n<hazards.length)||!Array.isArray(study.attempts??[])||!(study.attempts??[]).every(([d,f,n])=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&typeof f==='boolean'&&Number.isInteger(n)&&n>=0&&n<=(f?100:50))||
@@ -83,11 +84,11 @@ async function restore(input){
 
 // ホーム以外では文書を再読み込みせず、回答や質問の下書きを保持する。
 const buildId=document.querySelector('meta[name="michi-build"]').content
-let updateText='',checking=false,changed=false,reloading=false
+const [appVersion,releaseDate]=document.querySelector('meta[name="michi-release"]').content.split(' ')
+let updateText=location.protocol==='file:'?'ローカルファイル':'確認中…',checking=false,changed=false,reloading=false
 function updateLabel(text){
  updateText=text
- const node=document.querySelector('#updateNote')
- if(node)node.textContent=text
+ document.querySelectorAll('#updateNote,#releaseStatus').forEach(node=>node.textContent=text)
 }
 function refreshHome(){
  if(!changed||reloading||document.hidden||!document.querySelector('#checkUpdate'))return
@@ -112,7 +113,7 @@ async function checkUpdate(manual=false){
  refreshHome()
  if(checking||reloading||location.protocol==='file:')return
  checking=true
- if(manual)updateLabel('更新を確認中…')
+ updateLabel('更新を確認中…')
  const abort=new AbortController()
  const timeout=setTimeout(()=>abort.abort(),8000)
  try{
@@ -123,7 +124,7 @@ async function checkUpdate(manual=false){
   const remote=(await response.text()).match(/michi-shell-([a-zA-Z0-9]+)/)?.[1]
   if(!remote)throw Error()
   if(remote===buildId){
-   updateLabel(manual?'最新版だよ':'')
+   updateLabel('配信先の最新版')
    return
   }
   if(!navigator.serviceWorker?.controller){
@@ -150,5 +151,6 @@ if(swEnabled){
  })
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})
+window.addEventListener('offline',()=>updateLabel('オフライン・確認不可'))
 window.addEventListener('online',()=>checkUpdate())
 window.addEventListener('pageshow',event=>{if(event.persisted)checkUpdate()})

@@ -260,7 +260,7 @@ const plates={46:128,62:145,63:132,69:126,102:138,104:146,105:146,110:129,112:12
 const keySigns=new Set([23,30,33,34,35,36,38,42,43,44,53,54,55,56,58,59,60,61,62,64,66,67,68,70,71,80,81,87,89,97,101,102,103,104,105,106,114,115,116,117,118,119,135,138,140,142,145])
 // 0〜199 は既存問題。標識追加で既存の保存番号を動かさない。
 const quizId=id=>id<3?id:id<20?id+4:id+180
-const signId=k=>k<3?k:k>=7&&k<24?k-4:k>=200?k-180:null
+const signId=k=>k<3?k:k>=7&&k<24?k-4:k>=200&&k<180+lessons.length?k-180:null
 function appendCatalog(){
  for(const [type,num,name,meaning,tip,confusion] of moreSigns){
   const id=lessons.length

@@ -62,23 +62,24 @@ function examMenu(){
  scrollTo(0,0)
  app.innerHTML=`<article><strong>普通車 AT</strong><h2>効果測定</h2>
  <p>時間内なら何度でも回答を変更できるよ。未回答と「わからない」は0点。解説は採点後に表示するよ。</p>
- <small>教則を参考にしたオリジナル問題。公式の過去問ではなく、分野ごとの配分は練習用だよ。</small></article>
+ <small>通常コースは教則を参考にしたオリジナル問題。公式の過去問ではなく、分野ごとの配分は練習用だよ。</small></article>
  <button onclick="beginExam(false)">仮免を開始　50問・30分</button>
  <button class="row" onclick="beginExam(true)"><span>本免を開始　95問・50分<small>文章90問＋危険予測5問（各3肢）</small></span></button>
+ ${printPractice()}
  ${missedScenes.size?'<h2>危険予測の復習</h2><small>3つすべて正解でこの一覧から外れるよ。</small>'+[...missedScenes].map(n=>`<button class="row" onclick="retryScene(${n})">${hazards[n][0]}</button>`).join(''):''}
- <article><h2>受験履歴</h2>${attempts.length?attempts.slice().reverse().map(([date,full,score])=>`<section class="day"><small>${date}　${full?'本免':'仮免'}</small><b>${score} / ${full?100:50}　${score>=(full?90:45)?'合格':'不合格'}</b></section>`).join(''):'まだ受験履歴はないよ。'}</article>
+ <article><h2>受験履歴</h2>${attempts.length?attempts.slice().reverse().map(([date,full,score,printed])=>`<section class="day"><small>${date}　${printed?'プリント仮免':full?'本免':'仮免'}</small><b>${score} / ${full?100:50}　${score>=(full?90:45)?'合格':'不合格'}</b></section>`).join(''):'まだ受験履歴はないよ。'}</article>
  <button class="row" onclick="home()">ホームへ</button>`
 }
-function beginExam(full){
+function beginExam(full,printed=false){
  // 教材の増減で効果測定が標識だけに偏らないようにする。
  const eligible=all.filter(k=>full||meta[k].first)
  const signs=eligible.filter(k=>signId(k)!==null)
  const regulatory=signs.filter(k=>lessons[signId(k)][0]!==3)
  const guidance=signs.filter(k=>lessons[signId(k)][0]===3)
- const keys=shuffled([...sample(regulatory,full?14:9),...(full?sample(guidance,2):[]),
+ const keys=printed?sample(printKeys,50):shuffled([...sample(regulatory,full?14:9),...(full?sample(guidance,2):[]),
   ...sample(eligible.filter(k=>signId(k)===null),full?74:41)])
  if(full)keys.push(...shuffled([-1,-2,-3,-4,-5]))
- activeExam={full,keys,answers:keys.map(k=>Array(k<0?3:1).fill(null)),flags:new Set(),pos:0,end:Date.now()+(full?50:30)*60000}
+ activeExam={full,printed,keys,answers:keys.map(k=>Array(k<0?3:1).fill(null)),flags:new Set(),pos:0,end:Date.now()+(full?50:30)*60000}
  timer=setInterval(tick,500)
  renderExam()
 }
@@ -102,7 +103,7 @@ function renderExam(){
  if(!tick())return
  const {keys,pos,answers,flags,full}=activeExam,k=keys[pos],n=-k-1
  const texts=k<0?hazards[n][1].map(t=>t[0]):[qs[k][1]]
- document.querySelector('#badge').textContent=full?'本免':'仮免'
+ document.querySelector('#badge').textContent=activeExam.printed?'プリント仮免':full?'本免':'仮免'
  app.innerHTML=`<section><b>問 ${pos+1} / ${keys.length}</b><strong id="remaining"></strong></section>
  <progress max="${keys.length}" value="${answers.filter(a=>!a.includes(null)).length}"></progress>
  <article>${k<0?scene(n)+'<h2>'+hazards[n][0]+'</h2><small>3つすべて正解で2点</small>':visual(k)}
@@ -139,7 +140,7 @@ function submitExam(){
 function finishExam(){
  if(!activeExam)return
  clearInterval(timer)
- const {keys,answers,full}=activeExam
+ const {keys,answers,full,printed}=activeExam
  activeExam=null
  let score=0
  const groups=new Map(),wrong=[]
@@ -162,13 +163,13 @@ function finishExam(){
   ${k>=0?'<aside>'+tips[k]+'</aside>':''}</details>`
  })
  const max=full?100:50
- attempts.push([dateKey(),full,score]);save()
- app.innerHTML=`<article><strong>${full?'本免':'仮免'} ・ 判定</strong>
+ attempts.push([dateKey(),full,score,printed]);save()
+ app.innerHTML=`<article><strong>${printed?'プリント仮免':full?'本免':'仮免'} ・ 判定</strong>
  <h2>${score} / ${max}点　${score>=max*.9?'合格':'不合格'}</h2>
  <small>合格基準 ${max*.9}点　未回答 ${answers.filter(a=>a.includes(null)).length}問</small>
  ${[...groups].map(([t,[total,right]])=>`<section class="day"><small>${t}</small><b>${right}/${total}　${Math.round(right/total*100)}%</b></section>`).join('')}</article>
- ${wrong.length?`<button onclick="start(false,[${wrong}])">文章問題の復習　${wrong.length}問</button>`:''}
+ ${wrong.length?`<button onclick="start(false,[${wrong}])">${printed?"プリントの復習":"文章問題の復習"}　${wrong.length}問</button>`:''}
  <button class="row" onclick="examMenu()">効果測定に戻る</button>
- <article><h2>回答と解説</h2><small>危険予測の間違いは効果測定から解き直せるよ。</small>${results.join('')}</article>`
+ <article><h2>回答と解説</h2>${full?'<small>危険予測の間違いは効果測定から解き直せるよ。</small>':''}${results.join('')}</article>`
  scrollTo(0,0)
 }

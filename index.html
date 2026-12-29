@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="cf9fddc7b1f9"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="9dd35cba4241"><meta name="michi-release" content="1.0.1 2026-12-29"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -92,6 +92,7 @@ summary{cursor:pointer;color:var(--mint);padding:12px 0;font-size:14px}
 #reader::backdrop{background:#061427aa}
 body:has(#reader[open]){overflow:hidden}
 #reader .brand{font-size:16px;margin-bottom:8px}
+.releaseLine{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin:-6px 2px 12px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}.releaseLine b{color:var(--fg)}.releaseLine span{font-size:12px;color:var(--mint);font-weight:600}
 #checkUpdate{background:transparent;color:var(--mint);margin:0;padding:10px;font-size:14px}
 
 .choices,.numberGrid{display:grid;gap:6px;grid-template-columns:1fr 1fr 1.6fr}
@@ -124,6 +125,10 @@ article details{border-top:1px solid var(--line)}
 #soundPanel .preview button:disabled{background:var(--bg);color:var(--muted)}
 @media(max-width:439px){#badge{display:none}.switch{margin-left:auto}}
 @media(max-width:345px){header{gap:3px}.switch{padding:0 7px}.brand{font-size:17px}}
+.printed,.sheetArt{margin:14px auto;max-width:300px;border-radius:16px;overflow:hidden}
+.printed{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px;background:white;color:#142436}
+.printed.side{flex-direction:row;justify-content:center}.printed.side img{max-width:46%!important}
+.sheetArt svg{display:block;width:100%;height:auto}.printed .sheetArt{width:100%;margin:0}
 </style><main><header><button class="brand" onclick="home()"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#148472"/><path d="M7 25L13 7M25 25L19 7M16 10V24" stroke="white" stroke-width="2.5" stroke-dasharray="20 0 4 2 4 2"/></svg>みちトレ</button><strong id="badge"></strong><label class="switch"><span style="display:flex"></span><b></b>⌄<select aria-label="配色"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><button id="soundBtn" aria-label="音の設定" onclick="openSound()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><g fill="var(--card)"><circle cx="9" cy="6" r="2.5"/><circle cx="16" cy="12" r="2.5"/><circle cx="8" cy="18" r="2.5"/></g></svg></button></header>
 <dialog id="soundPanel" aria-label="音の設定">
 <section><h2>音の設定</h2><button class="star" aria-label="設定を閉じる" onclick="this.closest('dialog').close()">×</button></section>
@@ -191,7 +196,9 @@ window.addEventListener('popstate',()=>{
  app.querySelector('.star').textContent=stars.has(list[i])?'★':'☆'
 })
 function visual(k){
+ 
  const sign=qs[k][0]
+ if(meta[k].print)return sign
  return `${k>=24&&k<200?'':signId(k)!==null?qs[k][0]:`<svg viewBox="0 0 360 160" style="background:#e5f4ff"><path fill="#c7e8dc" d="M0 110Q60 60 147 130T360 85V160H0"/><path stroke="#94a8bc" stroke-width="10" d="M180 80V160"/>${sign}</svg>`}`
 }
 function draw(a,feedback){
@@ -209,7 +216,7 @@ document.querySelector('#badge').textContent='復習リスト  '+pending.size+'�
 if(i===list.length){clearInterval(timer);
 app.innerHTML=`<article><strong>🏁 セット完了</strong><h2>今回の正答率　${Math.round(counts[1]/i*100)}%</h2><p>正解 ${counts[1]}　不正解 ${counts[0]}　わからない ${counts[2]}${mode?"　未回答 "+expired:""}</p><small>正解数 ÷ 出題数（未回答も含む）</small></article>`+(pending.size?`<article><b>復習リスト</b><p><small>同じ問題に2回連続で正解すると習得済み</small></p>${[...pending].map(([k,v])=>'<p>'+label(k)+'　'+(v.streak?'あと1回で習得（1/2）':v.reason+'（0/2）')+'</p>').join('')}</article><button onclick="start(true)">残り${pending.size}問を復習する</button>`:'')+'<button onclick="start(false)">もう一度全問に挑戦</button><button class="row" onclick="home()">ホームへ</button>';return}
 const k=list[i],[sign,q,right,note]=qs[k]
-app.innerHTML=`<section><b>${mode?'ミニテスト <span id=clock>180秒</span>':review?'苦手を復習':'一問一答'}</b><small>問 ${i+1} / ${list.length}</small></section><progress max="${list.length}" value="${i+(a!==undefined)}"></progress><article><section><strong>${label(k)}</strong><button class="star" aria-label="お気に入り" onclick="star(this,${k})">${stars.has(k)?"★":"☆"}</button></section>${visual(k)}<h2>${q}</h2></article>`+(a===undefined?`<section><button aria-label="まる" onclick="answer(1)">○</button><button aria-label="ばつ" onclick="answer(0)">×</button></section><button id="unsure" onclick="answer(2)">？　わからない</button><footer><small>迷ったら「わからない」で復習リストに追加</small></footer>`:`<aside class="${a===right?'ok':''}"><b>${feedback}</b><p>正解は ${right?'○':'×'}。 ${note}</p>${a!==right && a!==2 ? `<div class="tip"><b>✦ ワンポイントアドバイス</b>${tips[k]}</div>` : ""}</aside>${signId(k)!==null?'<button class="row" onclick="cardFromQuiz('+signId(k)+')">標識カードを読む</button>':''}<button id="expand" onclick="openGuide(${a})">${k>=24&&k<200?'解説を読む':'図解を見る'}・質問する</button><div id="guide" hidden></div><button onclick="next()">${i+1===list.length?'結果を見る':'次の問題へ'}　→</button>`)}
+app.innerHTML=`<section><b>${mode?'ミニテスト <span id=clock>180秒</span>':review?'苦手を復習':'一問一答'}</b><small>問 ${i+1} / ${list.length}</small></section><progress max="${list.length}" value="${i+(a!==undefined)}"></progress><article><section><strong>${label(k)}</strong><button class="star" aria-label="お気に入り" onclick="star(this,${k})">${stars.has(k)?"★":"☆"}</button></section>${visual(k)}<h2>${q}</h2></article>`+(a===undefined?`<section><button aria-label="まる" onclick="answer(1)">○</button><button aria-label="ばつ" onclick="answer(0)">×</button></section><button id="unsure" onclick="answer(2)">？　わからない</button><footer><small>迷ったら「わからない」で復習リストに追加</small></footer>`:`<aside class="${a===right?'ok':''}"><b>${feedback}</b><p>正解は ${right?'○':'×'}。 ${note}</p>${a!==right && a!==2 ? `<div class="tip"><b>✦ ワンポイントアドバイス</b>${tips[k]}</div>` : ""}</aside>${signId(k)!==null?'<button class="row" onclick="cardFromQuiz('+signId(k)+')">標識カードを読む</button>':''}<button id="expand" onclick="openGuide(${a})">${(meta[k].print||k>=24&&k<200)?'解説を読む':'図解を見る'}・質問する</button><div id="guide" hidden></div><button onclick="next()">${i+1===list.length?'結果を見る':'次の問題へ'}　→</button>`)}
 const tips=Array(3),guides=Array(3)
 const signals=[
  [2,true,'赤の点滅では、普通車は徐行だけで進める。',0,'赤の点滅では停止位置で一時停止が必要だよ。','赤点滅は「止まる、確かめる、進む」。'],
@@ -232,7 +239,7 @@ buildSigns()
 const state=JSON.parse(localStorage.getItem('michi1')||'{}')
 const pending=new Map(state.pending),stars=new Set(state.stars),stats=state.stats||{}
 const app=document.querySelector('#app')
-const all=qs.map((_,k)=>k),label=k=>k>=24&&k<200?meta[k].topic:signId(k)===null?'信号 '+(k-2):'標識 '+(signId(k)+1)
+const all=qs.map((_,k)=>k),label=k=>(meta[k].print||k>=24&&k<200)?meta[k].topic:signId(k)===null?'信号 '+(k-2):'標識 '+(signId(k)+1)
 let expired=0,timer,deadline,mode
 function save(){
  localStorage.setItem('michi1',JSON.stringify({pending:[...pending],stars:[...stars],stats,days,attempts,missedScenes:[...missedScenes]}))
@@ -248,7 +255,8 @@ function home(){
  window.scrollTo(0,0)
  const [total,right]=Object.values(stats).reduce(([t,r],v)=>[t+v[0],r+v[1]],[0,0])
  document.querySelector('#badge').textContent='普通車 AT'
- app.innerHTML=`<article class="hero">
+ app.innerHTML=`<div class="releaseLine"><div><b>v${appVersion}</b>　更新日 <time datetime="${releaseDate}">${releaseDate.replaceAll('-','/')}</time></div><span id="releaseStatus">${updateText}</span></div>
+ <article class="hero">
  <svg aria-hidden="true" viewBox="0 0 400 210" preserveAspectRatio="xMaxYMid slice">
  <defs><linearGradient id="sky"><stop stop-color="#153350"/><stop offset="1" stop-color="#326a85"/></linearGradient></defs>
  <path fill="url(#sky)" d="M-200 0H400V210H-200z"/>
@@ -272,6 +280,7 @@ function home(){
  <button class="row test" onclick="miniTest()">${icon("time")}<span>ミニテスト<small>7問 ・ 3分</small></span></button>
 
  <footer><small id="offline">${offline}</small>
+ <small>バージョン ${appVersion}　更新日 ${releaseDate.replaceAll('-','/')}</small>
  <button id="checkUpdate" onclick="checkUpdate(true)">アプリの更新を確認</button>
  <small id="updateNote" role="status">${updateText}</small></footer>`
  checkUpdate()
@@ -313,8 +322,8 @@ function openGuide(choice){
   const k=list[i], [title,body,example,reply,pattern]=guides[k]
   const box=document.querySelector('#guide')
   const [x,y,w,h]=guides[k][5]||[]
-  box.innerHTML=`<article><strong>${k>=24&&k<200?'解説':'図解'}　${label(k)}</strong><h2>${title}</h2>
-  ${k>=24&&k<200?'':signId(k)!==null?qs[k][0]:`<svg viewBox="75 0 210 160" role="img" aria-label="${title}" style="background:#ecf5ff">${qs[k][0]}
+  box.innerHTML=`<article><strong>${(meta[k].print||k>=24&&k<200)?'解説':'図解'}　${label(k)}</strong><h2>${title}</h2>
+  ${meta[k].print?visual(k):k>=24&&k<200?'':signId(k)!==null?qs[k][0]:`<svg viewBox="75 0 210 160" role="img" aria-label="${title}" style="background:#ecf5ff">${qs[k][0]}
   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" rx="6" stroke="white" stroke-width="6"/>
   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" rx="6" stroke="#00856e" stroke-width="3"/></svg>`}
   <p>${body}</p><hr><h2>この問題について質問</h2>
@@ -339,7 +348,7 @@ function openGuide(choice){
     box.querySelector('form button').disabled=!text
     preview.value=[
       '日本の普通車の学科試験を勉強中です。次の疑問を、具体例と覚え方を交えて簡潔に解説してください。判断に必要な条件が足りない場合は明示してください。',
-      (k>=24&&k<200?'分野：':signId(k)===null?'信号：':'標識：')+title,
+      ((meta[k].print||k>=24&&k<200)?'分野：':signId(k)===null?'信号：':'標識：')+title,
       '問題：'+qs[k][1],
       '正解：'+(qs[k][2]?'○':'×'),
       '自分の回答：'+['×','○','わからない'][choice],
@@ -423,4 +432,4 @@ function recordAnswer(k,a){
   if(ok)record[1]++
   return feedback
 }
-</script><script src="sound.js"></script><script src="phone.js"></script><script src="exam.js"></script><script>home()</script></html>
+</script><script src="sound.js"></script><script src="phone.js"></script><script src="prints.js"></script><script src="exam.js"></script><script>home()</script></html>
