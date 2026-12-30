@@ -306,6 +306,7 @@ window.addEventListener('popstate',()=>{
  if(document.querySelector('#backToBook'))book(bookPosition)
 })
 function book(position=null){
+ tab(1)
  clearInterval(timer)
  document.querySelector('#badge').textContent='標識学習'
  app.innerHTML=`<section><h2>標識図鑑</h2><small>覚えた ${learned.size} / ${lessons.length}</small></section>

@@ -100,6 +100,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener('pagehide',stopAudio)
 function openSound(){
+ document.getElementById('dailyGoal').value=goal
  const panel=document.querySelector('#soundPanel')
  for(const key of ['music','effects']){
   const enabled=panel.querySelector('#'+key),range=panel.querySelector('#'+key+'Level')

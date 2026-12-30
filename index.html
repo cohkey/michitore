@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="5608983614e1"><meta name="michi-release" content="1.0.4 2026-12-30"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="c31b7d3dad92"><meta name="michi-release" content="1.0.8 2026-12-31"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -133,9 +133,10 @@ article details{border-top:1px solid var(--line)}
 .studyCard summary{cursor:pointer;font-weight:700;color:var(--fg)}
 .studyCard[open] summary{color:var(--mint)}
 .studyCard aside p{margin:4px 0 0}
-</style><main><header><button class="brand" onclick="home()"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#148472"/><path d="M7 25L13 7M25 25L19 7M16 10V24" stroke="white" stroke-width="2.5" stroke-dasharray="20 0 4 2 4 2"/></svg>みちトレ</button><strong id="badge"></strong><label class="switch"><span style="display:flex"></span><b></b>⌄<select aria-label="配色"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><button id="soundBtn" aria-label="音の設定" onclick="openSound()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><g fill="var(--card)"><circle cx="9" cy="6" r="2.5"/><circle cx="16" cy="12" r="2.5"/><circle cx="8" cy="18" r="2.5"/></g></svg></button></header>
-<dialog id="soundPanel" aria-label="音の設定">
-<section><h2>音の設定</h2><button class="star" aria-label="設定を閉じる" onclick="this.closest('dialog').close()">×</button></section>
+</style><link rel="stylesheet" href="ui.css"><main><header><button class="brand" onclick="home()"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#148472"/><path d="M7 25L13 7M25 25L19 7M16 10V24" stroke="white" stroke-width="2.5" stroke-dasharray="20 0 4 2 4 2"/></svg>みちトレ</button><strong id="badge"></strong><label class="switch"><span style="display:flex"></span><b></b>⌄<select aria-label="配色"><option value="auto">自動</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label><button id="soundBtn" title="学習と音の設定" aria-label="音の設定" onclick="openSound()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><g fill="var(--card)"><circle cx="9" cy="6" r="2.5"/><circle cx="16" cy="12" r="2.5"/><circle cx="8" cy="18" r="2.5"/></g></svg></button></header>
+<dialog id="soundPanel" aria-label="学習と音の設定">
+<section><h2>学習と音の設定</h2><button class="star" aria-label="設定を閉じる" onclick="this.closest('dialog').close()">×</button></section>
+<article><label for="dailyGoal">1日の学習目標<select id="dailyGoal" onchange="goal=Number(this.value);save();if(document.getElementById('checkUpdate'))dashboard()"><option value="5">5問</option><option value="10">10問</option><option value="20">20問</option><option value="30">30問</option><option value="50">50問</option></select></label></article>
 <article><label for="music">BGM<input type="checkbox" id="music"></label>
 <small>朝のドライブ ・ 48秒ループ</small>
 <section><input type="range" min="0" max="100" id="musicLevel" aria-label="BGM音量"><output></output></section></article>
@@ -148,7 +149,7 @@ article details{border-top:1px solid var(--line)}
 <button id="restartAudio" aria-label="音を再開・テスト" class="row" onclick="restartAudio()">音を再開・テスト</button>
 <p><small>聞こえないときは、消音モードとメディア音量、イヤホンなどの出力先を確認してね。</small></p>
 <button onclick="this.closest('dialog').close()">完了</button>
-</dialog><div id="app"></div><footer><small><a href="https://www.npa.go.jp/bureau/traffic/20261106kyousoku.pdf" target="_blank" rel="noopener">教材の参考資料　警察庁「交通の方法に関する教則」</a><br><a href="https://www.mlit.go.jp/road/sign/sign/douro/ichiran.pdf" target="_blank" rel="noopener">標識画像　国土交通省「道路標識一覧」を切り抜き・組み合わせて使用</a></small></footer></main>
+</dialog><nav id="tabs" aria-label="メイン"></nav><div id="app"></div><footer><small><a href="https://www.npa.go.jp/bureau/traffic/20261106kyousoku.pdf" target="_blank" rel="noopener">教材の参考資料　警察庁「交通の方法に関する教則」</a><br><a href="https://www.mlit.go.jp/road/sign/sign/douro/ichiran.pdf" target="_blank" rel="noopener">標識画像　国土交通省「道路標識一覧」を切り抜き・組み合わせて使用</a></small></footer></main>
 <script src="bank.js"></script><script src="signs.js"></script><script>
 const icons={
  review:'M3 4v6h6 M3 10a9 9 0 1 1 2 8',
@@ -198,6 +199,7 @@ reader.oncancel=e=>{e.preventDefault();returnToQuiz()}
 window.addEventListener('popstate',()=>{
  if(!reader.open)return
  reader.close()
+ app.querySelector('.star').setAttribute('aria-pressed',stars.has(list[i]))
  app.querySelector('.star').textContent=stars.has(list[i])?'★':'☆'
 })
 function visual(k){
@@ -207,6 +209,8 @@ function visual(k){
  return `${k>=24&&k<200?'':signId(k)!==null?qs[k][0]:`<svg viewBox="0 0 360 160" style="background:#e5f4ff"><path fill="#c7e8dc" d="M0 110Q60 60 147 130T360 85V160H0"/><path stroke="#94a8bc" stroke-width="10" d="M180 80V160"/>${sign}</svg>`}`
 }
 function draw(a,feedback){
+ tab(review?2:1)
+ checkpoint(a)
  renderQuestion(a,feedback)
  if(related){
   const back=document.createElement('button')
@@ -220,8 +224,37 @@ function renderQuestion(a, feedback){
 document.querySelector('#badge').textContent='復習リスト  '+pending.size+'問'
 if(i===list.length){clearInterval(timer);
 app.innerHTML=`<article><strong>🏁 セット完了</strong><h2>今回の正答率　${Math.round(counts[1]/i*100)}%</h2><p>正解 ${counts[1]}　不正解 ${counts[0]}　わからない ${counts[2]}${mode?"　未回答 "+expired:""}</p><small>正解数 ÷ 出題数（未回答も含む）</small></article>`+(pending.size?`<article><b>復習リスト</b><p><small>同じ問題に2回連続で正解すると習得済み</small></p>${[...pending].map(([k,v])=>'<p>'+label(k)+'　'+(v.streak?'あと1回で習得（1/2）':v.reason+'（0/2）')+'</p>').join('')}</article><button onclick="start(true)">残り${pending.size}問を復習する</button>`:'')+'<button onclick="start(false)">もう一度全問に挑戦</button><button class="row" onclick="home()">ホームへ</button>';return}
-const k=list[i],[sign,q,right,note]=qs[k]
-app.innerHTML=`<section><b>${mode?'ミニテスト <span id=clock>180秒</span>':review?'苦手を復習':'一問一答'}</b><small>問 ${i+1} / ${list.length}</small></section><progress max="${list.length}" value="${i+(a!==undefined)}"></progress><article><section><strong>${label(k)}</strong><button class="star" aria-label="お気に入り" onclick="star(this,${k})">${stars.has(k)?"★":"☆"}</button></section>${visual(k)}<h2>${q}</h2></article>`+(a===undefined?`<section><button aria-label="まる" onclick="answer(1)">○</button><button aria-label="ばつ" onclick="answer(0)">×</button></section><button id="unsure" onclick="answer(2)">？　わからない</button><footer><small>迷ったら「わからない」で復習リストに追加</small></footer>`:`<aside class="${a===right?'ok':''}"><b>${feedback}</b><p>正解は ${right?'○':'×'}。 ${note}</p>${a!==right && a!==2 ? `<div class="tip"><b>✦ ワンポイントアドバイス</b>${tips[k]}</div>` : ""}</aside>${signId(k)!==null?'<button class="row" onclick="cardFromQuiz('+signId(k)+')">標識カードを読む</button>':''}<button id="expand" onclick="openGuide(${a})">${(meta[k].print||k>=24&&k<200)?'解説を読む':'図解を見る'}・質問する</button><div id="guide" hidden></div><button onclick="next()">${i+1===list.length?'結果を見る':'次の問題へ'}　→</button>`)}
+const k=list[i],[,q,right,note]=qs[k]
+const title=mode?'ミニテスト <span id="clock">180秒</span>':review?'苦手を復習':'一問一答'
+const actions=`<section class="answerPad">
+ <button aria-label="まる" onclick="answer(1)">○</button>
+ <button aria-label="ばつ" onclick="answer(0)">×</button>
+ <button id="unsure" onclick="answer(2)">？　わからない</button>
+ </section><footer><small>迷ったら「わからない」で復習リストに追加</small></footer>`
+const explanation=a===undefined?'':`<aside role="status" class="feedback ${a===right?'ok':''}">
+ <b>${feedback}</b><p><b>正解は ${right?'○':'×'}</b>　${note}</p>
+ ${a!==right?`<div class="tip"><b>ワンポイントアドバイス</b>${tips[k]}</div>`:''}</aside>
+ <button class="quizNext" onclick="next()">${i+1===list.length?'結果を見る':'次の問題へ'}　→</button>
+ ${a===right?`<button class="row" onclick="uncertain(${k},this)">自信がないので復習に追加</button>`:''}
+ ${signId(k)!==null?`<button class="row" onclick="cardFromQuiz(${signId(k)})">標識カードを読む</button>`:''}
+ <button id="expand" onclick="openGuide(${a})">${(meta[k].print||k>=24&&k<200)?'解説を読む':'図解を見る'}・質問する</button>
+ <div id="guide" hidden></div>
+ ${!related&&!review?`<button class="linkBtn" onclick="addSimilar(${k},this)">同じ分野をもう1問</button>`:''}`
+app.innerHTML=`<section><b>${title}</b><small>問 ${i+1} / ${list.length}</small></section>
+ <progress aria-label="回答済み" max="${list.length}" value="${i+(a!==undefined)}"></progress>
+ <article class="question"><section><strong>${label(k)}</strong>
+ <button class="star" aria-label="お気に入り" aria-pressed="${stars.has(k)}" onclick="star(this,${k})">${stars.has(k)?'★':'☆'}</button></section>
+ ${visual(k)}<h2>${q}</h2></article>${a===undefined?actions:explanation}`
+if(a!==undefined&&pending.get(k)?.reason==='理解が不安'){
+ const btn=app.querySelector('[onclick^="uncertain"]')
+ if(btn){btn.disabled=true;btn.textContent='✓ 復習に追加済み'}
+}
+if(!mode&&!related){
+ const pause=document.createElement('button')
+ pause.className='linkBtn';pause.textContent='中断してホームへ';pause.onclick=home
+ app.append(pause)
+}
+}
 const tips=Array(3),guides=Array(3)
 const signals=[
  [2,true,'赤の点滅では、普通車は徐行だけで進める。',0,'赤の点滅では停止位置で一時停止が必要だよ。','赤点滅は「止まる、確かめる、進む」。'],
@@ -247,10 +280,11 @@ const app=document.querySelector('#app')
 const all=qs.map((_,k)=>k),label=k=>(meta[k].print||k>=24&&k<200)?meta[k].topic:signId(k)===null?'信号 '+(k-2):'標識 '+(signId(k)+1)
 let expired=0,timer,deadline,mode
 function save(){
- localStorage.setItem('michi1',JSON.stringify({pending:[...pending],stars:[...stars],stats,days,attempts,missedScenes:[...missedScenes]}))
+ localStorage.setItem('michi1',JSON.stringify({pending:[...pending],stars:[...stars],stats,days,attempts,schedule,goal,missedScenes:[...missedScenes]}))
 }
 function star(btn,k){
  if(stars.has(k))stars.delete(k);else stars.add(k)
+ btn.setAttribute('aria-pressed',stars.has(k))
  btn.textContent=stars.has(k)?'★':'☆';save()
 }
 function home(){
@@ -258,38 +292,7 @@ function home(){
  if(activeExam&&!leaveExam())return
  clearInterval(timer)
  window.scrollTo(0,0)
- const [total,right]=Object.values(stats).reduce(([t,r],v)=>[t+v[0],r+v[1]],[0,0])
- document.querySelector('#badge').textContent='普通車 AT'
- app.innerHTML=`<div class="releaseLine"><div><b>v${appVersion}</b>　更新日 <time datetime="${releaseDate}">${releaseDate.replaceAll('-','/')}</time></div><span id="releaseStatus">${updateText}</span></div>
- <article class="hero">
- <svg aria-hidden="true" viewBox="0 0 400 210" preserveAspectRatio="xMaxYMid slice">
- <defs><linearGradient id="sky"><stop stop-color="#153350"/><stop offset="1" stop-color="#326a85"/></linearGradient></defs>
- <path fill="url(#sky)" d="M-200 0H400V210H-200z"/>
- <circle cx="329" cy="66" r="29" fill="#ffd393"/>
- <path fill="#518ba0" d="M183 126l91-70 37 30 32-15 57 34v105H183z"/>
- <path fill="#2b706e" d="M175 129Q246 93 304 102T400 75V210H175Z"/>
- <path fill="#195153" d="M-200 107H168Q242 83 310 122T400 120V210H-200Z"/>
- <path fill="#0d3844" d="M-200 143H160Q240 180 400 114V210H-200Z"/>
- <path d="M315 103C183 127 459 113 247 210H394C428 108 215 130 315 103" fill="#24364c" stroke="#ace4cf" stroke-width="3"/>
- <path d="M310 106C210 127 448 115 319 211" fill="none" stroke="white" stroke-width="3" stroke-dasharray="10 9"/>
- <path fill="#0c3540" d="M364 119l12-40 13 40h-10v10h-5v-10zM228 130l9-32 10 32z"/>
- </svg>
- <div><small>累計正答率</small>
- <h2>${total?Math.round(right/total*100)+'%':'—'}</h2>
- <small>回答 ${total}問　正解 ${right}問</small><br>
- <button onclick="start(false)">一問一答を始める　→</button></div></article>
- <section class="tiles"><button onclick="start(true)" ${pending.size?'':'disabled'}>${icon("review")}復習　${pending.size}問</button><button onclick="start(false,[...stars])" ${stars.size?'':'disabled'}>${icon("star")}保存　${stars.size}問</button></section>
- <button class="row" onclick="studyIndex()">${icon('book')}<span>ジャンル別学習<small>読了 ${studyDone.size} / ${studyTopics.length}分野 ・ 確認クイズ付き</small></span></button>
- <button class="row" onclick="book()">${icon('sign')}<span>標識図鑑<small>学習モード　覚えた ${learned.size} / ${lessons.length}</small></span></button>
- <button class="row" onclick="records()">${icon('review')}<span>学習記録・バックアップ<small>今日 ${days[dateKey()]?.[0]||0}問　${streak()}日連続</small></span></button>
- ${topicMenu()}
- <button class="row test" onclick="miniTest()">${icon("time")}<span>ミニテスト<small>7問 ・ 3分</small></span></button>
-
- <footer><small id="offline">${offline}</small>
- <small>バージョン ${appVersion}　更新日 ${releaseDate.replaceAll('-','/')}</small>
- <button id="checkUpdate" onclick="checkUpdate(true)">アプリの更新を確認</button>
- <small id="updateNote" role="status">${updateText}</small></footer>`
- checkUpdate()
+ dashboard()
 }
 
 function miniTest(){
@@ -301,7 +304,7 @@ function miniTest(){
 function start(r,keys=all,test=false,fromSign=false){
  if(!fromSign)related=null
  scrollTo(0,0)
- clearInterval(timer);expired=0;mode=test;review=r;list=r?[...pending.keys()]:[...keys];i=0;counts=[0,0,0]
+ clearInterval(timer);expired=0;mode=test;review=r;list=r?priorities().pending:[...keys];i=0;counts=[0,0,0]
  if(test){
  deadline=Date.now()+180000
  timer=setInterval(()=>{
@@ -338,7 +341,7 @@ function openGuide(choice){
   <button id="example">${example}</button> <button id="why">なぜ？</button>
   <form><textarea aria-label="この問題への質問" placeholder="どこが気になった？" maxlength="200" rows="3" required></textarea>
   <footer><small id="length">0 / 200</small><button disabled>回答を見る</button></footer></form>
-  <hr><h2>ChatGPT用の質問文</h2>
+  <hr><h2>AIで詳しく聞く ・ ChatGPT用の質問文</h2>
   <small>上の質問と問題・回答・解説をコピーするよ。空欄なら理由を聞く文になるよ。ChatGPTで貼り付けて送信してね。</small>
   <details><summary>コピーする内容を確認</summary><textarea id="draft" aria-label="質問の下書き" rows="8" readonly></textarea></details>
   <button id="copyChat">質問文をコピー</button>
@@ -413,10 +416,14 @@ function answer(a){
   const feedback=recordAnswer(k,a)
   save()
   if(mode)next()
-  else draw(a,feedback)
+  else {
+   draw(a,feedback)
+   app.querySelector('.feedback')?.scrollIntoView({block:'nearest'})
+  }
 }
 function recordAnswer(k,a){
   const ok=a===qs[k][2],previous=pending.get(k)
+  trackReview(k,ok)
   let feedback='正解！'
   if(!ok){
     const reason=a===2?'わからない':'不正解'
@@ -438,4 +445,4 @@ function recordAnswer(k,a){
   if(ok)record[1]++
   return feedback
 }
-</script><script src="sound.js"></script><script src="phone.js"></script><script src="prints.js"></script><script src="exam.js"></script><script>home()</script></html>
+</script><script src="sound.js"></script><script src="phone.js"></script><script src="prints.js"></script><script src="exam.js"></script><script src="dashboard.js"></script><script>home()</script></html>

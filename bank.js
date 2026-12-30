@@ -150,11 +150,11 @@ function topicMenu(){
  return `<button class="row test" onclick="examMenu()">${icon('time')}<span>効果測定<small>仮免 50問　／　本免 95問　／　教習所プリント</small></span></button>
  <button class="row" onclick="start(false,shuffled([${important}]))">${icon('star')}<span>頻出対策　${important.length}問<small>教材の重点項目を選定・実際の出題統計なし</small></span></button>
  <section class="tiles"><button onclick="shortSet(true)">直前対策 10問</button><button onclick="shortSet(false)">ランダム 10問</button></section>
- <h2>分野別クイズ　<small>${topics.length}分野・全${all.length}問</small></h2>
+ <h2>分野別クイズ　<small>${topics.length}分野・全${all.length}問</small></h2><div class="studyTopics">
  ${topics.map((topic,j)=>{
   const keys=all.filter(k=>meta[k].topic===topic)
   return `<button class="row" onclick="start(false,[${j<2?keys:shuffled(keys)}])">${icon(j===1?'light':'sign')}<span>${topic}<small>${keys.filter(k=>stats[k]).length} / ${keys.length}問に回答</small></span></button>`
- }).join('')}`
+ }).join('')}</div>`
 }
 function shortSet(core){
  const keys=sample(all.filter(k=>!core||meta[k].core),10)
@@ -181,6 +181,7 @@ const studyTopics=[
 const studyDone=new Set(JSON.parse(localStorage.getItem('michi-study')||'[]'))
 const studyLast=()=>Number(localStorage.getItem('michi-last-study'))
 function studyIndex(y=0){
+ tab(1)
  document.querySelector('#badge').textContent='学習モード'
  const last=studyLast()
  app.innerHTML=`<section><button class="brand" onclick="home()">‹ ホーム</button><small>読了 ${studyDone.size} / ${studyTopics.length}分野</small></section>

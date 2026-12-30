@@ -35,9 +35,10 @@ if(swEnabled){
  }).catch(()=>statusLabel('オフライン保存に失敗。接続を確認してね'))
 }
 function records(){
+ tab(4,true)
  clearInterval(timer)
  document.querySelector('#badge').textContent='学習記録'
- app.innerHTML=`<article><strong>今日の学習</strong>
+ app.innerHTML=analysisView()+`<article style="margin-top:16px"><strong>今日の学習</strong>
  <h2>${days[dateKey()]?.[0]||0}問に回答　${streak()}日連続</h2>
  <small>日別の記録はこの機能の追加後から集計</small>
  ${Object.keys(days).sort().reverse().map(d=>`<section class="day"><b>${d}</b><small>${days[d][0]}問中 ${days[d][1]}問正解</small></section>`).join('')}</article>
@@ -51,7 +52,7 @@ function records(){
  scrollTo(0,0)
 }
 function backup(){
- const data={version:1,study:{pending:[...pending],stars:[...stars],stats,days,attempts,missedScenes:[...missedScenes]},completedTopics:[...studyDone],known:[...learned],theme:picker.value}
+ const data={version:1,study:{pending:[...pending],stars:[...stars],stats,days,attempts,schedule,goal,missedScenes:[...missedScenes]},completedTopics:[...studyDone],known:[...learned],theme:picker.value}
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
  a.download='michitore-'+dateKey()+'.json'
@@ -67,12 +68,14 @@ async function restore(input){
   const {version,study,known,theme,completedTopics}=JSON.parse(await file.text())
   if(completedTopics!==undefined&&(!Array.isArray(completedTopics)||!completedTopics.every(n=>Number.isInteger(n)&&n>=0&&n<studyTopics.length)))throw Error()
   const valid=k=>all.includes(k)||printKeys.includes(k)
+  if(study.goal!==undefined&&!choicesPerDay.includes(study.goal))throw Error()
+  if(study.schedule!==undefined&&(!study.schedule||typeof study.schedule!=='object'||Array.isArray(study.schedule)||!Object.entries(study.schedule).every(([k,v])=>valid(Number(k))&&String(Number(k))===k&&Number.isSafeInteger(v.run)&&v.run>=0&&/^\d{4}-\d{2}-\d{2}$/.test(v.due))))throw Error()
   const rows=(o,key)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(([k,v])=>
    key(k)&&Array.isArray(v)&&v.length===2&&v.every(n=>Number.isSafeInteger(n)&&n>=0)&&v[1]<=v[0])
   if(!Array.isArray(study.missedScenes??[])||!(study.missedScenes??[]).every(n=>Number.isInteger(n)&&n>=0&&n<hazards.length)||!Array.isArray(study.attempts??[])||!(study.attempts??[]).every(([d,f,n])=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&typeof f==='boolean'&&Number.isInteger(n)&&n>=0&&n<=(f?100:50))||
    version!==1||!['auto','light','dark'].includes(theme)||
    !known.every(k=>Number.isInteger(k)&&k>=0&&k<lessons.length)||
-   !study.stars.every(valid)||!study.pending.every(([k,v])=>valid(k)&&[0,1].includes(v.streak)&&['不正解','わからない','未回答'].includes(v.reason))||
+   !study.stars.every(valid)||!study.pending.every(([k,v])=>valid(k)&&[0,1].includes(v.streak)&&['不正解','わからない','未回答','理解が不安'].includes(v.reason))||
    !rows(study.stats,k=>valid(Number(k))&&String(Number(k))===k)||
    !rows(study.days,k=>/^\d{4}-\d{2}-\d{2}$/.test(k)))throw Error()
   if(!confirm('この端末の学習記録と設定をファイルの内容で置き換える？'))return
@@ -80,6 +83,7 @@ async function restore(input){
   localStorage.setItem('michi1',JSON.stringify(study))
   localStorage.setItem('michi-known',JSON.stringify(known))
   localStorage.setItem('michi-theme',theme)
+  localStorage.removeItem(draftKey)
   location.reload()
  }catch{alert('復元できなかったよ。みちトレのバックアップファイルと空き容量を確認してね。')}
 }
