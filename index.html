@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="1c27afc7674d"><meta name="michi-release" content="1.0.10 2026-12-31"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="5ab8283536a4"><meta name="michi-release" content="1.0.13 2026-12-31"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -215,7 +215,7 @@ function draw(a,feedback){
  if(related){
   const back=document.createElement('button')
   back.className='returnSign'
-  back.textContent='‹ '+(a===undefined&&i<list.length?'中断して':'')+(related.study!==undefined?'学習':'標識')+'に戻る'
+  back.textContent='‹ '+(a===undefined&&i<list.length?'中断して':'')+(related.study!==undefined||related.lesson?'学習':'標識')+'に戻る'
   back.onclick=returnFromRelated
   app.prepend(back)
  }
@@ -233,8 +233,10 @@ const actions=`<section class="answerPad">
  </section><footer><small>迷ったら「わからない」で復習リストに追加</small></footer>`
 const explanation=a===undefined?'':`<aside role="status" class="feedback ${a===right?'ok':''}">
  <b>${feedback}</b><p><b>正解は ${right?'○':'×'}</b>　${note}</p>
- ${a!==right?`<div class="tip"><b>ワンポイントアドバイス</b>${tips[k]}</div>`:''}</aside>
+ <div class="tip"><b>${a===right?"判断のポイント":"ワンポイント解説"}</b>${decision(k)}</div>
+ ${a!==right&&!meta[k].print&&signId(k)===null?`<div class="tip"><b>ワンポイントアドバイス</b>${tips[k]}</div>`:''}</aside>
  <button class="quizNext" onclick="next()">${i+1===list.length?'結果を見る':'次の問題へ'}　→</button>
+ ${pageLinks(k)}
  ${a===right?`<button class="row" onclick="uncertain(${k},this)">自信がないので復習に追加</button>`:''}
  ${signId(k)!==null?`<button class="row" onclick="cardFromQuiz(${signId(k)})">標識カードを読む</button>`:''}
  <button id="expand" onclick="openGuide(${a})">${(meta[k].print||k>=24&&k<200)?'解説を読む':'図解を見る'}・質問する</button>
@@ -445,4 +447,4 @@ function recordAnswer(k,a){
   if(ok)record[1]++
   return feedback
 }
-</script><script src="sound.js"></script><script src="phone.js"></script><script src="prints.js"></script><script src="exam.js"></script><script src="dashboard.js"></script><script>home()</script></html>
+</script><script src="sound.js"></script><script src="phone.js"></script><script src="prints.js"></script><script src="exam.js"></script><script src="dashboard.js"></script><script src="course.js"></script><script src="diagrams.js"></script><script src="textbook.js"></script><script>home()</script></html>

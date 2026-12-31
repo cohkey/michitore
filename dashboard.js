@@ -68,7 +68,7 @@ const tile=(name,sub,ic,action)=>`<button class="row" onclick="${action}">${icon
 const meter=(n,total,low=false)=>`<div class="bar ${low?'weak':''}"><i style="width:${total?Math.min(100,100*n/total):0}%"></i></div>`
 const metric=(name,value,note='')=>`<article><small>${name}</small><b>${value}</b><small>${note}</small></article>`
 const setButton=(text,keys)=>`<button ${keys.length?'':'disabled'} onclick="start(false,[${keys}])">${text}</button>`
-const studyLink=()=>tile('ジャンル別学習',`読了 ${studyDone.size} / ${studyTopics.length}分野`,'book','studyIndex()')
+const studyLink=()=>tile('ジャンル別学習',`読了 ${reading.read.length} / ${course.size} レッスン`,'book','studyIndex()')
 const signLink=()=>tile('標識図鑑',`覚えた ${learned.size} / ${lessons.length}枚`,'sign','book()')
 const quick=(n)=>start(false,sample(all,n))
 function weekView(){

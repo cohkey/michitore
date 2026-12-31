@@ -45,7 +45,7 @@ function retryScene(n){
  function paint(done=false){
   app.innerHTML=`<article><strong>危険予測の復習</strong>${scene(n)}<h2>${text}</h2>
   ${items.map(([q,right,note],j)=>`<p>${q}</p><div class="choices">${[1,0,2].map(v=>`<button data-choice="${j},${v}" aria-pressed="${picks[j]===v}" ${done?'disabled':''}>${marks[v]}</button>`).join('')}</div>
-  ${done?`<aside class="${picks[j]===right?'ok':''}">正解 ${marks[right]} ・ ${note}</aside>`:''}`).join('')}</article>
+  ${done?`<aside class="${picks[j]===right?'ok':''}">正解 ${marks[right]} ・ ${note}</aside>`:''}`).join( '')}${done?pageLinks(-n-1,true):''}</article>
   ${done?'<button onclick="examMenu()">効果測定に戻る</button>':'<button id="gradeScene" '+(picks.includes(null)?'disabled':'')+'>答え合わせ</button>'}`
   app.querySelectorAll('[data-choice]').forEach(btn=>btn.onclick=()=>{
    const [j,v]=btn.dataset.choice.split(',').map(Number)
@@ -158,7 +158,7 @@ function finishExam(){
   return `<details><summary>問${j+1}　${ok?'正解':'要復習'} ・ ${topic}</summary>
   ${k<0?scene(n)+hazards[n][0]:visual(k)}
   ${items.map(([t,r,note],a)=>`<p>${t}</p><b>回答 ${marks[answers[j][a]]||'未回答'}　正解 ${marks[r]}</b><p>${note}</p>`).join('')}
-  ${k>=0?'<aside>'+tips[k]+'</aside>':''}</details>`
+  ${k>=0?'<aside>'+decision(k)+'</aside>':''}${pageLinks(k,true)}</details>`
  })
  const breakdown=[...groups].sort(([,a],[,b])=>a[1]/a[0]-b[1]/b[0])
  const max=full?100:50

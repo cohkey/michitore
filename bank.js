@@ -180,7 +180,7 @@ const studyTopics=[
 ]
 const studyDone=new Set(JSON.parse(localStorage.getItem('michi-study')||'[]'))
 const studyLast=()=>Number(localStorage.getItem('michi-last-study'))
-function studyIndex(y=0){
+function quickIndex(y=0){
  tab(1)
  document.querySelector('#badge').textContent='学習モード'
  const last=studyLast()
@@ -240,5 +240,5 @@ function studyQuiz(n){
  start(false,sample(keys,5),false,true)
 }
 window.addEventListener('popstate',()=>{
- if(document.querySelector('#studyBack')&&history.state?.study===undefined)studyIndex(Number(app.dataset.studyOrigin)||0)
+ if(document.querySelector('#studyBack')&&history.state?.study===undefined)quickIndex(Number(app.dataset.studyOrigin)||0)
 })
