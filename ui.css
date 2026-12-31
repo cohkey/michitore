@@ -1,5 +1,6 @@
 :root{--bg:#f2f6f5;--card:#fff;--fg:#162e3f;--muted:#526c71;--line:#dbe6e3;--soft:#e0f3eb;--mint:#106c55;--primary:#106c55;--gold:#99530c;--gap:16px;--radius:19px;--shadow:0 3px 8px #183d3805;--nav:72px;--rail:0px}
-:root.dark{--bg:#0d1b1d;--card:#17292b;--fg:#edf7f5;--muted:#abc2bf;--line:#314746;--soft:#203f38;--mint:#86e1bf;--primary:#85e1be;--on:#102c25;--gold:#ffbe7a;--shadow:none}
+:root.dark{--shadow:none}
+.dark .plan,.dark #app .examChoice,.dark #app .scoreCard{background:#153350}
 body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums;line-break:strict;overflow-wrap:anywhere;letter-spacing:.005em}
 html{scroll-padding-bottom:calc(var(--nav) + 30px + env(safe-area-inset-bottom))}
 main{max-width:none;padding:0 0 calc(var(--nav) + 28px + env(safe-area-inset-bottom));margin-left:var(--rail)}
@@ -102,7 +103,7 @@ select:not(.switch select){font-size:16px}
 .plan .copy button{max-width:100%}
 .plan .copy h2{font-size:clamp(20px,2vw,27px)}
 .dark .sunset{fill:#fff2c6}
-.dark .sceneSky{fill:#203f49}
+.dark .sceneSky{fill:#284968}
 #app .paper p{font-weight:650;margin:16px 0}
 #app .paper .choices button{font-size:17px}
 #app .paper .choices{margin-top:16px}

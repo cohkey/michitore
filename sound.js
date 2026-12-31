@@ -39,7 +39,8 @@ function stopAudio(){
 function startSound(){
  if(document.hidden||(!audioPrefs.music&&!audioPrefs.effects))return
  try{
-  session('playback')
+  // 効果音のみなら他のアプリの音楽と混ぜる。
+  session(audioPrefs.music?'playback':'ambient')
   if(!audioCtx||audioCtx.state==='closed'){
    audioCtx=new (window.AudioContext||window.webkitAudioContext)()
    musicBus=audioCtx.createGain();musicBus.connect(audioCtx.destination)
@@ -90,13 +91,13 @@ function restartAudio(){
  if(audioPrefs.effects)cue(true)
 }
 document.addEventListener('click',event=>{
- if(!event.target.closest('#soundPanel'))startSound()
+ if(audioPrefs.music&&!event.target.closest('#soundPanel'))startSound()
 },true)
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
   audioCtx?.suspend().catch(()=>{})
   session('auto')
- }else if(audioCtx)startSound()
+ }else if(audioCtx&&audioPrefs.music)startSound()
 })
 window.addEventListener('pagehide',stopAudio)
 function openSound(){
@@ -121,9 +122,9 @@ function openSound(){
    reflect()
    soundStatus('')
    if(!audioPrefs.music&&!audioPrefs.effects){stopAudio();return}
-   if(!audioPrefs.music&&track){track.stop();track=null}
+   if(!audioPrefs.music&&key==='music'){stopAudio();return}
    if(!audioPrefs.effects&&fx){fx.stop();fx=null}
-   startSound()
+   if(audioPrefs.music)startSound()
    setLevels()
   }
  }

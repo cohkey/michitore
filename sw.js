@@ -1,4 +1,4 @@
-const version='michi-shell-c31b7d3dad92'
+const version='michi-shell-1c27afc7674d'
 const files=['index.html','manifest.webmanifest','icon.png','signs.js','dashboard.js','ui.css','bank.js','prints.js','exam.js','phone.js','sound.js','drive.mp3','yes.mp3','no.mp3',
  ...Array.from({length:249},(_,n)=>'signs/'+n+'.png')]
 self.addEventListener('install',e=>e.waitUntil((async()=>{
