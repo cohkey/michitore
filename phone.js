@@ -86,6 +86,7 @@ async function restore(input){
   localStorage.setItem('michi-known',JSON.stringify(known))
   localStorage.setItem('michi-theme',theme)
   localStorage.removeItem(draftKey)
+  localStorage.removeItem(coreKey)
   location.reload()
  }catch{alert('復元できなかったよ。みちトレのバックアップファイルと空き容量を確認してね。')}
 }

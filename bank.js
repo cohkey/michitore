@@ -146,9 +146,9 @@ function sample(pool,count){
 }
 function topicMenu(){
  const topics=[...new Set(all.map(k=>meta[k].topic))]
- const important=all.filter(k=>meta[k].core)
+
  return `<button class="row test" onclick="examMenu()">${icon('time')}<span>効果測定<small>仮免 50問　／　本免 95問　／　教習所プリント</small></span></button>
- <button class="row" onclick="start(false,shuffled([${important}]))">${icon('star')}<span>頻出対策　${important.length}問<small>教材の重点項目を選定・実際の出題統計なし</small></span></button>
+ ${coreMenu()}
  <section class="tiles"><button onclick="shortSet(true)">直前対策 10問</button><button onclick="shortSet(false)">ランダム 10問</button></section>
  <h2>分野別クイズ　<small>${topics.length}分野・全${all.length}問</small></h2><div class="studyTopics">
  ${topics.map((topic,j)=>{

@@ -89,7 +89,7 @@ function dashboard(){
  const pool=first?all.filter(k=>meta[k].core&&meta[k].first):fresh.length?fresh:all
  const next=due.length?due.slice(0,10):sample(pool,first?Math.min(5,count):count)
  const title=draft?'前回の続きから':due.length?'忘れる前に、もう一度':first?'まずは'+next.length+'問から':today>=goal?'今日の目標を達成！':'次の'+next.length+'問に挑戦'
- const note=draft?label(draft.list[draft.i])+' ・ 問 '+(draft.i+1)+' / '+draft.list.length:due.length?'今日までの復習 '+due.length+'問から '+next.length+'問':first?'基本問題で今の理解をチェック':fresh.length?'まだ解いていない問題から出題':'分野をまたいでおさらい'
+ const note=draft?(draft.core?'頻出対策 ・ ':'')+label(draft.list[draft.i])+' ・ 問 '+(draft.i+1)+' / '+draft.list.length:due.length?'今日までの復習 '+due.length+'問から '+next.length+'問':first?'基本問題で今の理解をチェック':fresh.length?'まだ解いていない問題から出題':'分野をまたいでおさらい'
  const action=draft?'resumeQuiz()':'start(false,['+next+'])'
  const now=new Date()
  app.innerHTML=heading('今日の学習',now.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'}),`<span class="pill">${icon('flame')}${streak()}日連続</span>`)+`
@@ -145,21 +145,55 @@ function reviewPage(){
 
 // Store the displayed question and its answered state together, never replay a submission.
 const draftKey='michi-practice'
-function readDraft(){
+function savedPractice(key){
  try{
-  const d=JSON.parse(localStorage.getItem(draftKey))
+  const d=JSON.parse(localStorage.getItem(key))
   if(d&&Array.isArray(d.list)&&d.list.length<=qs.length&&d.list.every(k=>Number.isInteger(k)&&qs[k])&&Number.isInteger(d.i)&&d.list[d.i]!==undefined&&Array.isArray(d.counts)&&d.counts.length===3&&d.counts.every(Number.isInteger)&&[undefined,0,1,2].includes(d.a))return d
  }catch{}
 }
+const coreKey='michi-core-practice'
+const important=all.filter(k=>meta[k].core)
+let coreRun=false
+// Older versions stored the full shuffled set in the general slot.
+const legacyPractice=savedPractice(draftKey)
+if(legacyPractice&&!legacyPractice.review&&legacyPractice.core===undefined&&
+ legacyPractice.list.length===important.length&&important.every(k=>legacyPractice.list.includes(k))&&!localStorage.getItem(coreKey)){
+ localStorage.setItem(coreKey,JSON.stringify({...legacyPractice,core:true}))
+ localStorage.removeItem(draftKey)
+}
+function readDraft(){
+ const usual=savedPractice(draftKey),core=savedPractice(coreKey)
+ if(!usual)return core
+ return core&&(core.time||0)>(usual.time||0)?core:usual
+}
+function coreMenu(){
+ const d=savedPractice(coreKey)
+ const done=d?d.i+Number(d.a!==undefined):0
+ return `<button class="row" id="corePractice" onclick="openCore()">${icon('star')}<span>頻出対策　${important.length}問
+ <small>${d?'続きから再開 ・ '+done+' / '+d.list.length+'問回答済み':'教材の重点項目を選定・実際の出題統計なし'}</small>
+ ${d?'<progress aria-label="頻出対策の回答数" max="'+d.list.length+'" value="'+done+'"></progress>':''}</span></button>
+ ${d?'<button class="linkBtn" id="resetCore" onclick="resetCore()">頻出対策の進み具合をリセット</button>':''}`
+}
+function openCore(){
+ const d=savedPractice(coreKey)
+ if(d)resumeQuiz(d)
+ else start(false,shuffled(important),false,false,true)
+}
+function resetCore(){
+ if(!confirm('頻出対策の続きだけを消しますか？ 次回は新しい順番で1問目から始まります。学習記録・復習・お気に入りは残ります。'))return
+ localStorage.removeItem(coreKey)
+ learnPage()
+}
 function checkpoint(a){
  if(mode||related)return
- if(i>=list.length){localStorage.removeItem(draftKey);return}
- localStorage.setItem(draftKey,JSON.stringify({list,i,counts,review,a}))
+ const key=coreRun?coreKey:draftKey
+ if(i>=list.length){localStorage.removeItem(key);return}
+ localStorage.setItem(key,JSON.stringify({list,i,counts,review,a,core:coreRun,time:Date.now()}))
 }
-function resumeQuiz(){
- const d=readDraft()
+function resumeQuiz(d=readDraft()){
  if(!d)return home()
  related=null;mode=false;expired=0
+ coreRun=!!d.core
  list=d.list;i=d.i;counts=d.counts;review=d.review
  const k=list[i]
  draw(d.a,d.a===qs[k][2]?'正解！':d.a===2?'わからない':'不正解')
@@ -172,7 +206,7 @@ function uncertain(k,btn){
  btn.disabled=true;btn.textContent='✓ 復習に追加済み'
 }
 function addSimilar(k,btn){
- const choices=catalog().filter(j=>meta[j].topic===meta[k].topic&&j!==k&&!list.slice(0,i+1).includes(j))
+ const choices=(coreRun?list:catalog()).filter(j=>meta[j].topic===meta[k].topic&&j!==k&&!list.slice(0,i+1).includes(j))
  if(!choices.length){btn.textContent='同じ分野の問題は完了';btn.disabled=true;return}
  const nextKey=choices[Math.floor(Math.random()*choices.length)]
  const at=list.indexOf(nextKey)
