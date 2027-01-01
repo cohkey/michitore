@@ -148,7 +148,7 @@ function topicMenu(){
  const topics=[...new Set(all.map(k=>meta[k].topic))]
 
  return `<button class="row test" onclick="examMenu()">${icon('time')}<span>効果測定<small>仮免 50問　／　本免 95問　／　教習所プリント</small></span></button>
- ${coreMenu()}
+ ${practiceMenu('core')}${practiceMenu('trap')}
  <section class="tiles"><button onclick="shortSet(true)">直前対策 10問</button><button onclick="shortSet(false)">ランダム 10問</button></section>
  <h2>分野別クイズ　<small>${topics.length}分野・全${all.length}問</small></h2><div class="studyTopics">
  ${topics.map((topic,j)=>{
@@ -242,3 +242,127 @@ function studyQuiz(n){
 window.addEventListener('popstate',()=>{
  if(document.querySelector('#studyBack')&&history.state?.study===undefined)quickIndex(Number(app.dataset.studyOrigin)||0)
 })
+
+// One selected variant per concept. + uses the true statement, - the false one.
+// s = stable sign image ID, q = original traffic-light question ID.
+const trapNotes=new Map()
+function buildTraps(){
+ const byUnit=new Map(all.filter(k=>k>=24&&k<200).map(k=>[meta[k].unit+':'+qs[k][2],k]))
+ let category
+ for(const row of `
+#言葉と条件
+-24 近所なら例外？
+-25 仮眠とアルコールの残り方
++26 運転する人以外の責任
++27 駐車してからか、走行中か
++30 後席にも適用される？
+-31 写真と免許証の携帯
+-32 同乗者の免許条件
++33 アクセルを踏んでいないとき
++36 車が動いている間の切り替え
+-37 Nでの下り坂
+-38 AT車なら後退しない？
+#信号と指示
+q3 赤の点滅で徐行だけ？
+q4 点滅と点灯の違い
+q5 安全に止まれる場合
+q6 停止線のどちら側？
++42 青でも出口が詰まっているとき
+-43 左矢印で直進できる？
++44 矢印の色と対象車両
+-45 信号と現場の指示が違うとき
++46 左折の許可と歩行者優先
+#原則と例外
++47 中央線が片寄っているとき
+-48 対向車の有無と通る側
+-49 歩行者が見えないとき
++50 路側帯を横切る場合
++51 右車線を使う目的
+-52 合図で進行方向の指定は変わる？
+-53 人のいない安全地帯
++54 障害物があるときの右側通行
+#交差点と優先関係
++55 誰から見て左か
+-56 先に入れば優先？
+-57 道幅に明らかな差があるとき
++58 対向車と右折車の進路
+-59 左折前の右振り
++60 対面通行での右折位置
+-61 一方通行でも中央？
++62 環道に入る車と中の車
++63 島をどちら側に見る？
+-64 交差点の中で止まる？
++65 交差点付近以外での対応
+-66 まだ歩道にいる人
++67 渡る人がいないと言い切れる？
+-68 停止車の横で徐行だけ？
++69 間隔を取れない場合
+-72 乗降口が反対側の場合
++73 横断歩道がない交差点
+#数字と合図
+-74 右左折の合図は秒数で決める？
++75 合図から進路変更まで
+-76 曲がる途中で合図が消えたら
++77 合図後の後続車への影響
+#用語と例外
+-81 ブレーキが効き始める前の距離
+-82 4倍になるのはどの距離？
++83 前車が急停止した場合
++84 交通整理と優先道路の有無
+-85 坂の頂上で見えない範囲
++86 急ブレーキが必要な場合
+-87 警報が鳴っていないとき
++88 踏切に信号機がある場合
+-89 警報開始と遮断開始のずれ
++90 踏切の先に必要な空間
+-91 抜く側を自由に選べる？
++92 右折準備で中央に寄った車
+-93 横断歩道の手前25m
++94 トンネルの通行帯の有無
++95 抜かれる側の速度
+-96 人待ちにも5分ルール？
+-97 積み下ろしの時間制限
++98 交差点から4mでの乗降
+-99 横断歩道を過ぎた側の範囲
++100 踏切の端から8mの位置
+-106 合流車と本線の優先関係
+#似ている標識
+s0 徐行と完全停止
+s1 最高速度と最低速度
+s2 進める向きと禁止の向き
+s3 片側の入口と両方向
+s4 赤い斜線の本数
+s5 駐車と駐停車
+s7 停止の位置と停止の義務
+s11 車の後ろの曲線
+s12 駐車場の案内と駐車の許可
+s14 そこまでの距離と区間の長さ
+s15 規制の始まりと終わりの時刻
+s18 ここからとこの先
+s19 速度を落とすだけで十分？
+s33 合流と車線の減少
+s34 車線数と道幅
+s35 道幅と車線数
+s42 歩行者も対象になる？
+s43 車両に含まれるもの
+s44 二輪の自動車は対象？
+s59 横断と転回
+s60 向きを変えて引き返す動作
+s61 右側へのはみ出しと追越し自体
+s62 補助標識で変わる禁止の範囲
+s70 数字の下の線
+s80 矢印を囲む形
+s87 専用と優先
+s89 バス以外も通れる？
+s95 二段階で曲がる対象
+s96 二段階と小回り
+s119 安全地帯と道路の中央
+`.trim().split('\n')){
+  if(row.startsWith('#')){category=row.slice(1);continue}
+  const [code,focus]=row.split(' ')
+  const n=Number(code.slice(1))
+  const k=code[0]==='s'?quizId(n):code[0]==='q'?n:byUnit.get(n+':'+Number(code[0]==='+'))
+  trapNotes.set(k,{category,focus})
+ }
+ return [...trapNotes.keys()]
+}
