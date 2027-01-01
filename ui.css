@@ -165,3 +165,11 @@ html:has(#textbook[open]){overflow:hidden}
 .experiment input{display:block;width:100%;height:40px;accent-color:var(--mint);margin:0}
 .experiment div{background:var(--line);margin-bottom:8px}
 .experiment i{background:var(--mint);display:block;height:6px;border-radius:5px}
+.signCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.signCompare>div{padding:10px 6px;border-radius:14px;border:1px solid var(--line);text-align:center;background:var(--card);font-size:14px;line-height:1.5}
+.signCompare>div:first-child{background:var(--soft)}
+.signCompare .sign-img,.signCompare .compound{height:108px;margin:6px auto}
+.signCompare .compound img.sign-img{height:70px;margin:0}
+.signCompare .compound img+img{height:26px;max-width:100%}
+
+#app>.linkBtn+.linkBtn{display:block;margin:0 auto}

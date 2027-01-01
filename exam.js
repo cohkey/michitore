@@ -158,7 +158,7 @@ function finishExam(){
   return `<details><summary>問${j+1}　${ok?'正解':'要復習'} ・ ${topic}</summary>
   ${k<0?scene(n)+hazards[n][0]:visual(k)}
   ${items.map(([t,r,note],a)=>`<p>${t}</p><b>回答 ${marks[answers[j][a]]||'未回答'}　正解 ${marks[r]}</b><p>${note}</p>`).join('')}
-  ${k>=0?'<aside>'+decision(k)+'</aside>':''}${pageLinks(k,true)}</details>`
+  ${k>=0?'<aside>'+decision(k)+'</aside>':''}${compareSigns(k)}${pageLinks(k,true)}</details>`
  })
  const breakdown=[...groups].sort(([,a],[,b])=>a[1]/a[0]-b[1]/b[0])
  const max=full?100:50
