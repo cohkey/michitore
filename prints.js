@@ -78,7 +78,7 @@ function parsePack(raw){
    continue
   }
   const [head,note,tip]=line.split('|'),space=head.indexOf(' ')
-  const art=head.slice(1,space),q=head.slice(space+1),k=qs.length+items.length
+  const art=head.slice(1,space),q=head.slice(space+1),k=all.length+items.length
   const family=printFamilies.findIndex(g=>g.includes(ref))
   const topic=art&&(/^\d+$/.test(art)||['bus','pair','end','truck','park'].includes(art))?'標識':
   /点滅|信号機|手信号|合図|矢印/.test(q)?'信号と合図':
@@ -96,11 +96,12 @@ function installPack(pack){
  printFamilies=pack.printFamilies
  pack.printRefs.forEach((v,k)=>printRefs.set(k,v))
  for(const {art,q,right,note,tip,topic,unit,html} of pack.items){
-  printKeys.push(qs.length)
-  qs.push([html,q,right,note])
-  meta.push({print:true,topic,unit,art})
-  tips.push(tip)
-  guides.push([topic,note+' '+tip,'覚え方は？',tip,/覚え|コツ/])
+  const k=all.length+printKeys.length
+  printKeys.push(k)
+  qs[k]=[html,q,right,note]
+  meta[k]={print:true,topic,unit,art}
+  tips[k]=tip
+  guides[k]=[topic,note+' '+tip,'覚え方は？',tip,/覚え|コツ/]
  }
 }
 function printPractice(){

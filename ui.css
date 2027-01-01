@@ -173,3 +173,9 @@ html:has(#textbook[open]){overflow:hidden}
 .signCompare .compound img+img{height:26px;max-width:100%}
 
 #app>.linkBtn+.linkBtn{display:block;margin:0 auto}
+.extraPanel{margin:16px 0}
+.extraPanel .bar{margin:12px 0}
+.extraPanel summary,.extraSource summary{cursor:pointer;padding:14px 0;font-weight:600}
+.extraPanel a,.extraSource a{color:var(--mint);font-size:inherit}
+.extraPanel>small:last-child,.extraSource{display:block;font-size:13px;line-height:1.7;margin:10px 0}
+.extraImage{height:clamp(160px,55vw,245px)}

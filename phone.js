@@ -68,7 +68,7 @@ async function restore(input){
   const {version,study,known,theme,completedTopics,reading}=JSON.parse(await file.text())
   if(reading!==undefined&&!validReading(reading))throw Error()
   if(completedTopics!==undefined&&(!Array.isArray(completedTopics)||!completedTopics.every(n=>Number.isInteger(n)&&n>=0&&n<studyTopics.length)))throw Error()
-  const valid=k=>all.includes(k)||printKeys.includes(k)
+  const valid=k=>all.includes(k)||printKeys.includes(k)||extraKeys.includes(k)
   if(study.goal!==undefined&&!choicesPerDay.includes(study.goal))throw Error()
   if(study.schedule!==undefined&&(!study.schedule||typeof study.schedule!=='object'||Array.isArray(study.schedule)||!Object.entries(study.schedule).every(([k,v])=>valid(Number(k))&&String(Number(k))===k&&Number.isSafeInteger(v.run)&&v.run>=0&&/^\d{4}-\d{2}-\d{2}$/.test(v.due))))throw Error()
   const rows=(o,key)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(([k,v])=>
@@ -88,6 +88,7 @@ async function restore(input){
   localStorage.removeItem(draftKey)
   localStorage.removeItem(coreKey)
   localStorage.removeItem(trapKey)
+  localStorage.removeItem(extraKey)
   location.reload()
  }catch{alert('復元できなかったよ。みちトレのバックアップファイルと空き容量を確認してね。')}
 }

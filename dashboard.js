@@ -2,7 +2,7 @@
 const schedule=state.schedule||{}
 const choicesPerDay=[5,10,20,30,50]
 let goal=state.goal||10
-const catalog=()=>all.concat(printKeys)
+const catalog=()=>all.concat(printKeys,extraKeys)
 function shiftDay(offset){
  const d=new Date()
  d.setDate(d.getDate()+offset)
@@ -89,7 +89,7 @@ function dashboard(){
  const pool=first?all.filter(k=>meta[k].core&&meta[k].first):fresh.length?fresh:all
  const next=due.length?due.slice(0,10):sample(pool,first?Math.min(5,count):count)
  const title=draft?'前回の続きから':due.length?'忘れる前に、もう一度':first?'まずは'+next.length+'問から':today>=goal?'今日の目標を達成！':'次の'+next.length+'問に挑戦'
- const note=draft?(draft.core?'頻出対策 ・ ':draft.trap?'ひっかけ対策 ・ ':'')+label(draft.list[draft.i])+' ・ 問 '+(draft.i+1)+' / '+draft.list.length:due.length?'今日までの復習 '+due.length+'問から '+next.length+'問':first?'基本問題で今の理解をチェック':fresh.length?'まだ解いていない問題から出題':'分野をまたいでおさらい'
+ const note=draft?(draft.core?'頻出対策 ・ ':draft.trap?'ひっかけ対策 ・ ':draft.extra?'実戦問題 ・ ':'')+label(draft.list[draft.i])+' ・ 問 '+(draft.i+1)+' / '+draft.list.length:due.length?'今日までの復習 '+due.length+'問から '+next.length+'問':first?'基本問題で今の理解をチェック':fresh.length?'まだ解いていない問題から出題':'分野をまたいでおさらい'
  const action=draft?'resumeQuiz()':'start(false,['+next+'])'
  const now=new Date()
  app.innerHTML=heading('今日の学習',now.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'}),`<span class="pill">${icon('flame')}${streak()}日連続</span>`)+`
@@ -101,7 +101,7 @@ function dashboard(){
  <div><small>累計正答率</small><b class="scoreNum">${rate(right,total)}</b><small>直近7日　${rate(hits,recent)}</small></div></section>
  ${weekView()}<section class="inlineStats"><small>今日 ${today}問に回答</small><small>要復習 <b>${pending.size}</b> 問</small></section></article></div>
  <h2>学習メニュー</h2><div class="menuGrid">${studyLink()}${signLink()}
- ${tile('一問一答','全'+all.length+'問','bolt','start(false)')}
+ ${tile('一問一答','基本'+all.length+'問','bolt','start(false)')}
  ${tile('効果測定','仮免・本免・プリント','time','examMenu()')}
  ${tile('保存　'+stars.size+'問','要復習 '+pending.size+'問','star','navigate(2)')}
  ${tile('学習記録・バックアップ','分析とデータ移行','chart','records()')}</div>
@@ -117,7 +117,7 @@ function learnPage(){
  app.innerHTML=heading('学習','時間に合わせて問題数を選べます。')+`
  <div class="split equal">${studyLink()}${signLink()}</div>
  <article style="margin-top:16px"><h2>一問一答</h2><section>${[5,10,20].map(n=>`<button onclick="quick(${n})">${n}問</button>`).join('')}</section>
- ${tile('すべての問題',all.length+'問','book','start(false)')}
+ ${tile('基本問題をすべて解く',all.length+'問','book','start(false)')}
  ${tile('ミニテスト','7問 ・ 3分','time','miniTest()')}</article>${topicMenu()}`
 }
 function reviewPage(){
@@ -155,6 +155,7 @@ const coreKey='michi-core-practice'
 const important=all.filter(k=>meta[k].core)
 const trapKey='michi-trap-practice'
 const practiceSets={
+ extra:{key:extraKey,title:'実戦問題',pool:extraKeys,icon:'book',note:'順番をシャッフルして開始'},
  core:{key:coreKey,title:'頻出対策',pool:important,icon:'star',note:'教材の重点項目を選定・実際の出題統計なし'},
  trap:{key:trapKey,title:'ひっかけ対策',pool:buildTraps(),icon:'sign',note:'数字・例外・似た標識など、混同しやすい問題を選定'}
 }
@@ -167,14 +168,14 @@ if(legacyPractice&&!legacyPractice.review&&legacyPractice.core===undefined&&
  localStorage.removeItem(draftKey)
 }
 function readDraft(){
- return [draftKey,coreKey,trapKey].map(savedPractice).filter(Boolean)
+ return [draftKey,coreKey,trapKey,extraKey].map(savedPractice).filter(Boolean)
   .sort((a,b)=>(b.time||0)-(a.time||0))[0]
 }
 function practiceMenu(kind){
  const {key,title,pool,icon:picture,note}=practiceSets[kind]
  const d=savedPractice(key)
  const done=d?d.i+Number(d.a!==undefined):0
- const resetId=kind==='core'?'resetCore':'resetTrap'
+ const resetId=kind==='core'?'resetCore':kind==='trap'?'resetTrap':'resetExtra'
  return `<button class="row" id="${kind}Practice" onclick="openPractice('${kind}')">${icon(picture)}<span>${title}　${pool.length}問
  <small>${d?'続きから再開 ・ '+done+' / '+d.list.length+'問回答済み':note}</small>
  ${d?`<progress aria-label="${title}の回答数" max="${d.list.length}" value="${done}"></progress>`:''}</span></button>
@@ -196,12 +197,12 @@ function checkpoint(a){
  if(mode||related)return
  const key=practiceSets[practiceKind]?.key||draftKey
  if(i>=list.length){localStorage.removeItem(key);return}
- localStorage.setItem(key,JSON.stringify({list,i,counts,review,a,core:practiceKind==='core',trap:practiceKind==='trap',time:Date.now()}))
+ localStorage.setItem(key,JSON.stringify({list,i,counts,review,a,core:practiceKind==='core',trap:practiceKind==='trap',extra:practiceKind==='extra',time:Date.now()}))
 }
 function resumeQuiz(d=readDraft()){
  if(!d)return home()
  related=null;mode=false;expired=0
- practiceKind=d.core?'core':d.trap?'trap':''
+ practiceKind=d.core?'core':d.trap?'trap':d.extra?'extra':''
  list=d.list;i=d.i;counts=d.counts;review=d.review
  const k=list[i]
  draw(d.a,d.a===qs[k][2]?'正解！':d.a===2?'わからない':'不正解')
@@ -251,7 +252,7 @@ function analysisView(){
  ${examProgress(false)}${examProgress(true)}</div></div>`
 }
 function examProgress(full){
- const items=attempts.filter(a=>a[1]===full&&!a[3])
+ const items=attempts.filter(a=>a[1]===full&&!a[3]&&!a[4])
  const max=full?100:50,pass=max*.9
  const pool=all.filter(k=>full||meta[k].first)
  const tried=pool.filter(k=>stats[k]).length
@@ -268,9 +269,9 @@ function examHeader(){
  ${examProgress(false)}${examProgress(true)}</div>
  <p style="margin:12px 0"><small>通常コースは教則を参考にしたオリジナル問題です。公式の過去問ではありません。</small></p>`
 }
-function examDelta(score,max,full,printed){
+function examDelta(score,max,full,printed,extra=false){
  const diff=score-max*.9
- const last=attempts.slice(0,-1).filter(a=>a[1]===full&&!!a[3]===printed).at(-1)
+ const last=attempts.slice(0,-1).filter(a=>a[1]===full&&!!a[3]===printed&&!!a[4]===extra).at(-1)
  return '<p><b>'+(diff<0?'合格まであと'+(-diff)+'点':diff?'合格基準を'+diff+'点上回りました':'合格基準に到達')+'</b>'+(last?' ・ 前回 '+last[2]+'点':'')+'</p>'
 }
 

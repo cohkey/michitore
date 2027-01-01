@@ -149,6 +149,7 @@ function topicMenu(){
 
  return `<button class="row test" onclick="examMenu()">${icon('time')}<span>効果測定<small>仮免 50問　／　本免 95問　／　教習所プリント</small></span></button>
  ${practiceMenu('core')}${practiceMenu('trap')}
+ ${extraPanel()}
  <section class="tiles"><button onclick="shortSet(true)">直前対策 10問</button><button onclick="shortSet(false)">ランダム 10問</button></section>
  <h2>分野別クイズ　<small>${topics.length}分野・全${all.length}問</small></h2><div class="studyTopics">
  ${topics.map((topic,j)=>{

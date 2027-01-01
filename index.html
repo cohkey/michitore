@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="5b9a4a505df7"><meta name="michi-release" content="1.0.19 2027-01-01"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="michi-build" content="97d2e038a843"><meta name="michi-release" content="1.0.21 2027-01-01"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -205,7 +205,7 @@ window.addEventListener('popstate',()=>{
 function visual(k){
  
  const sign=qs[k][0]
- if(meta[k].print)return sign
+ if(meta[k].print||meta[k].external)return sign
  return `${k>=24&&k<200?'':signId(k)!==null?qs[k][0]:`<svg viewBox="0 0 360 160" style="background:#e5f4ff"><path fill="#c7e8dc" d="M0 110Q60 60 147 130T360 85V160H0"/><path stroke="#94a8bc" stroke-width="10" d="M180 80V160"/>${sign}</svg>`}`
 }
 function draw(a,feedback){
@@ -235,14 +235,14 @@ const trap=practiceKind==='trap'?trapNotes.get(k):null
 const explanation=a===undefined?'':`<aside role="status" class="feedback ${a===right?'ok':''}">
  <b>${feedback}</b><p><b>正解は ${right?'○':'×'}</b>　${note}</p>
  ${trap?`<div class="tip"><b>ひっかけポイント ・ ${trap.category}</b>${trap.focus}</div>`:''}
- <div class="tip"><b>${trap?'見分け方':a===right?"判断のポイント":"ワンポイント解説"}</b>${decision(k)}</div>
- ${a!==right&&!meta[k].print&&signId(k)===null?`<div class="tip"><b>ワンポイントアドバイス</b>${tips[k]}</div>`:''}</aside>
+ <div class="tip"><b>${meta[k].external?'根拠':trap?'見分け方':a===right?"判断のポイント":"ワンポイント解説"}</b>${decision(k)}</div>
+ ${a!==right&&!meta[k].print&&!meta[k].external&&signId(k)===null?`<div class="tip"><b>ワンポイントアドバイス</b>${tips[k]}</div>`:''}</aside>
  ${compareSigns(k)}
  <button class="quizNext" onclick="next()">${i+1===list.length?'結果を見る':'次の問題へ'}　→</button>
- ${pageLinks(k)}
+ ${extraAttribution(k)}${pageLinks(k)}
  ${a===right?`<button class="row" onclick="uncertain(${k},this)">自信がないので復習に追加</button>`:''}
  ${signId(k)!==null?`<button class="row" onclick="cardFromQuiz(${signId(k)})">標識カードを読む</button>`:''}
- <button id="expand" onclick="openGuide(${a})">${(meta[k].print||k>=24&&k<200)?'解説を読む':'図解を見る'}・質問する</button>
+ <button id="expand" onclick="openGuide(${a})">${(meta[k].external||meta[k].print||k>=24&&k<200)?'解説を読む':'図解を見る'}・質問する</button>
  <div id="guide" hidden></div>
  ${!related&&!review?`<button class="linkBtn" onclick="addSimilar(${k},this)">同じ分野をもう1問</button>`:''}`
 app.innerHTML=`<section><b>${title}</b><small>問 ${i+1} / ${list.length}</small></section>
@@ -282,7 +282,7 @@ buildSigns()
 const state=JSON.parse(localStorage.getItem('michi1')||'{}')
 const pending=new Map(state.pending),stars=new Set(state.stars),stats=state.stats||{}
 const app=document.querySelector('#app')
-const all=qs.map((_,k)=>k),label=k=>(meta[k].print||k>=24&&k<200)?meta[k].topic:signId(k)===null?'信号 '+(k-2):'標識 '+(signId(k)+1)
+const all=qs.map((_,k)=>k),label=k=>(meta[k].external||meta[k].print||k>=24&&k<200)?meta[k].topic:signId(k)===null?'信号 '+(k-2):'標識 '+(signId(k)+1)
 let expired=0,timer,deadline,mode
 function save(){
  localStorage.setItem('michi1',JSON.stringify({pending:[...pending],stars:[...stars],stats,days,attempts,schedule,goal,missedScenes:[...missedScenes]}))
@@ -337,8 +337,8 @@ function openGuide(choice){
   const k=list[i], [title,body,example,reply,pattern]=guides[k]
   const box=document.querySelector('#guide')
   const [x,y,w,h]=guides[k][5]||[]
-  box.innerHTML=`<article><strong>${(meta[k].print||k>=24&&k<200)?'解説':'図解'}　${label(k)}</strong><h2>${title}</h2>
-  ${meta[k].print?visual(k):k>=24&&k<200?'':signId(k)!==null?qs[k][0]:`<svg viewBox="75 0 210 160" role="img" aria-label="${title}" style="background:#ecf5ff">${qs[k][0]}
+  box.innerHTML=`<article><strong>${(meta[k].external||meta[k].print||k>=24&&k<200)?'解説':'図解'}　${label(k)}</strong><h2>${title}</h2>
+  ${meta[k].print||meta[k].external?visual(k):k>=24&&k<200?'':signId(k)!==null?qs[k][0]:`<svg viewBox="75 0 210 160" role="img" aria-label="${title}" style="background:#ecf5ff">${qs[k][0]}
   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" rx="6" stroke="white" stroke-width="6"/>
   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" rx="6" stroke="#00856e" stroke-width="3"/></svg>`}
   <p>${body}</p><hr><h2>この問題について質問</h2>
@@ -363,11 +363,12 @@ function openGuide(choice){
     box.querySelector('form button').disabled=!text
     preview.value=[
       '日本の普通車の学科試験を勉強中です。次の疑問を、具体例と覚え方を交えて簡潔に解説してください。判断に必要な条件が足りない場合は明示してください。',
-      ((meta[k].print||k>=24&&k<200)?'分野：':signId(k)===null?'信号：':'標識：')+title,
+      ((meta[k].external||meta[k].print||k>=24&&k<200)?'分野：':signId(k)===null?'信号：':'標識：')+title,
       '問題：'+qs[k][1],
       '正解：'+(qs[k][2]?'○':'×'),
       '自分の回答：'+['×','○','わからない'][choice],
       '教材の解説：'+qs[k][3],
+      ...(meta[k].external?[extraCredit+' '+menkyoData.license.source+' '+menkyoData.license.url]:[]),
       '質問：'+(text||'なぜこの正解になるのか、もう少し詳しく教えてください。')
     ].join('\n')
     status.textContent=''
@@ -451,4 +452,4 @@ function recordAnswer(k,a){
   if(ok)record[1]++
   return feedback
 }
-</script><script src="sound.js"></script><script src="phone.js"></script><script src="prints.js"></script><script src="exam.js"></script><script src="dashboard.js"></script><script src="course.js"></script><script src="diagrams.js"></script><script src="textbook.js"></script><script>home()</script></html>
+</script><script src="sound.js"></script><script src="phone.js"></script><script src="prints.js"></script><script src="exam.js"></script><script src="menkyo-data.js"></script><script src="menkyo.js"></script><script src="dashboard.js"></script><script src="course.js"></script><script src="diagrams.js"></script><script src="textbook.js"></script><script>home()</script></html>

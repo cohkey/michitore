@@ -62,21 +62,22 @@ function examMenu(){
  scrollTo(0,0)
  tab(3,true)
  app.innerHTML=examHeader()+`
+ ${extraPanel(true)}
  ${printPractice()}
  ${missedScenes.size?'<h2>危険予測の復習</h2><small>3つすべて正解でこの一覧から外れるよ。</small>'+[...missedScenes].map(n=>`<button class="row" onclick="retryScene(${n})">${hazards[n][0]}</button>`).join(''):''}
- <article><h2>受験履歴</h2>${attempts.length?attempts.slice().reverse().map(([date,full,score,printed])=>`<section class="day"><small>${date}　${printed?'プリント仮免':full?'本免':'仮免'}</small><b>${score} / ${full?100:50}　${score>=(full?90:45)?'合格':'不合格'}</b></section>`).join(''):'まだ受験履歴はないよ。'}</article>
+ <article><h2>受験履歴</h2>${attempts.length?attempts.slice().reverse().map(([date,full,score,printed,extra])=>`<section class="day"><small>${date}　${extra?'実戦仮免':printed?'プリント仮免':full?'本免':'仮免'}</small><b>${score} / ${full?100:50}　${score>=(full?90:45)?'合格':'不合格'}</b></section>`).join(''):'まだ受験履歴はないよ。'}</article>
  <button class="row" onclick="home()">ホームへ</button>`
 }
-function beginExam(full,printed=false){
+function beginExam(full,printed=false,extra=false){
  // 教材の増減で効果測定が標識だけに偏らないようにする。
  const eligible=all.filter(k=>full||meta[k].first)
  const signs=eligible.filter(k=>signId(k)!==null)
  const regulatory=signs.filter(k=>lessons[signId(k)][0]!==3)
  const guidance=signs.filter(k=>lessons[signId(k)][0]===3)
- const keys=printed?sample(printKeys,50):shuffled([...sample(regulatory,full?14:9),...(full?sample(guidance,2):[]),
+ const keys=extra?extraExamKeys():printed?sample(printKeys,50):shuffled([...sample(regulatory,full?14:9),...(full?sample(guidance,2):[]),
   ...sample(eligible.filter(k=>signId(k)===null),full?74:41)])
  if(full)keys.push(...shuffled([-1,-2,-3,-4,-5]))
- activeExam={full,printed,keys,answers:keys.map(k=>Array(k<0?3:1).fill(null)),flags:new Set(),pos:0,end:Date.now()+(full?50:30)*60000}
+ activeExam={full,printed,extra,keys,answers:keys.map(k=>Array(k<0?3:1).fill(null)),flags:new Set(),pos:0,end:Date.now()+(full?50:30)*60000}
  timer=setInterval(tick,500)
  renderExam()
 }
@@ -101,7 +102,7 @@ function renderExam(){
  if(!tick())return
  const {keys,pos,answers,flags,full}=activeExam,k=keys[pos],n=-k-1
  const texts=k<0?hazards[n][1].map(t=>t[0]):[qs[k][1]]
- document.querySelector('#badge').textContent=activeExam.printed?'プリント仮免':full?'本免':'仮免'
+ document.querySelector('#badge').textContent=activeExam.extra?'実戦仮免':activeExam.printed?'プリント仮免':full?'本免':'仮免'
  app.innerHTML=`<section><b>問 ${pos+1} / ${keys.length}</b><strong id="remaining"></strong></section>
  <progress max="${keys.length}" value="${answers.filter(a=>!a.includes(null)).length}"></progress>
  <article class="paper">${k<0?scene(n)+'<h2>'+hazards[n][0]+'</h2><small>3つすべて正解で2点</small>':visual(k)}
@@ -138,7 +139,7 @@ function submitExam(){
 function finishExam(){
  if(!activeExam)return
  clearInterval(timer)
- const {keys,answers,full,printed}=activeExam
+ const {keys,answers,full,printed,extra}=activeExam
  activeExam=null
  let score=0
  const groups=new Map(),wrong=[]
@@ -158,14 +159,14 @@ function finishExam(){
   return `<details><summary>問${j+1}　${ok?'正解':'要復習'} ・ ${topic}</summary>
   ${k<0?scene(n)+hazards[n][0]:visual(k)}
   ${items.map(([t,r,note],a)=>`<p>${t}</p><b>回答 ${marks[answers[j][a]]||'未回答'}　正解 ${marks[r]}</b><p>${note}</p>`).join('')}
-  ${k>=0?'<aside>'+decision(k)+'</aside>':''}${compareSigns(k)}${pageLinks(k,true)}</details>`
+  ${k>=0?'<aside>'+decision(k)+'</aside>':''}${extraAttribution(k)}${compareSigns(k)}${pageLinks(k,true)}</details>`
  })
  const breakdown=[...groups].sort(([,a],[,b])=>a[1]/a[0]-b[1]/b[0])
  const max=full?100:50
- attempts.push([dateKey(),full,score,printed]);save()
- app.innerHTML=`<article class="scoreCard"><strong>${printed?'プリント仮免':full?'本免':'仮免'} ・ 判定</strong>
+ attempts.push(extra?[dateKey(),full,score,printed,true]:[dateKey(),full,score,printed]);save()
+ app.innerHTML=`<article class="scoreCard"><strong>${extra?'実戦仮免':printed?'プリント仮免':full?'本免':'仮免'} ・ 判定</strong>
  <h2>${score} / ${max}点　${score>=max*.9?'合格':'不合格'}</h2>
- ${examDelta(score,max,full,printed)}
+ ${examDelta(score,max,full,printed,extra)}
  <small>合格基準 ${max*.9}点　未回答 ${answers.filter(a=>a.includes(null)).length}問</small>
  ${meter(score,max,score<max*.9)}
  </article>
